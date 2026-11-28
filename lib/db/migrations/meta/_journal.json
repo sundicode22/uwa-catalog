@@ -99,6 +99,27 @@
       "when": 1783091626351,
       "tag": "0013_whole_iron_patriot",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1783200000000,
+      "tag": "0014_delivery_domains_payouts",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1783210000000,
+      "tag": "0015_fapshi_provider",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1783220000000,
+      "tag": "0016_delivery_zone_map",
+      "breakpoints": true
     }
   ]
 }

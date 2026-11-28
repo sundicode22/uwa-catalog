@@ -47,6 +47,8 @@ export function buildStoreMetadata({
   logoUrl,
   isPublished,
   customDomain,
+  deliveryEnabled,
+  pickupEnabled,
 }: {
   storeName: string
   storeSlug: string
@@ -55,14 +57,29 @@ export function buildStoreMetadata({
   logoUrl?: string | null
   isPublished: boolean
   customDomain?: string | null
+  deliveryEnabled?: boolean
+  pickupEnabled?: boolean
 }): Metadata {
   const title = `${storeName} | Online Catalog`
-  const metaDescription = buildStoreDescription(storeName, description)
+  const metaDescription = buildStoreDescription(storeName, description, {
+    deliveryEnabled,
+    pickupEnabled,
+  })
   const customOrigin = storefrontOrigin(customDomain)
   const canonical = customOrigin
     ? `${customOrigin}/`
     : absoluteUrl(getStorePath(storeSlug))
   const image = coverImageUrl ?? logoUrl ?? undefined
+  const keywords = [
+    storeName,
+    "online catalog",
+    "product catalog",
+    "online storefront",
+    "shop online",
+    "WhatsApp orders",
+  ]
+  if (deliveryEnabled) keywords.push("delivery", "order delivery")
+  if (pickupEnabled !== false) keywords.push("pickup")
 
   return {
     title: { absolute: title },
@@ -83,14 +100,7 @@ export function buildStoreMetadata({
       description: metaDescription,
       ...(image ? { images: [toOgImageUrl(image)] } : {}),
     },
-    keywords: [
-      storeName,
-      "online catalog",
-      "product catalog",
-      "online storefront",
-      "shop online",
-      "WhatsApp orders",
-    ],
+    keywords,
   }
 }
 

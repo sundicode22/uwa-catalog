@@ -157,6 +157,9 @@ export interface DeliveryZone {
   pricingMode: DeliveryZonePricingMode
   fee: string
   freeDeliveryMinimum: string | null
+  mapLat: string | null
+  mapLng: string | null
+  mapRadiusKm: string
   isActive: boolean
   sortOrder: number
   createdAt: string

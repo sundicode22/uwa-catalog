@@ -1,5 +1,6 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { BikeIcon, MapPinIcon, PlusIcon, TrashIcon } from "lucide-react"
@@ -33,6 +34,22 @@ import { formatMoney } from "@/lib/format"
 import { resolveStoreCurrency } from "@/lib/currency"
 import { Link } from "@/i18n/navigation"
 import { useRouter } from "@/i18n/navigation"
+import type { ZoneMapValue } from "@/components/delivery/delivery-zone-map"
+
+const DeliveryZoneMap = dynamic(
+  () =>
+    import("@/components/delivery/delivery-zone-map").then(
+      (m) => m.DeliveryZoneMap
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[280px] items-center justify-center rounded-xl border border-border bg-muted text-sm text-muted-foreground">
+        Loading map…
+      </div>
+    ),
+  }
+)
 
 export default function DeliveryPage() {
   const searchParams = useSearchParams()
@@ -41,6 +58,7 @@ export default function DeliveryPage() {
   const { store } = useStore()
   const storeId = store?.id
   const currency = resolveStoreCurrency(store)
+  const deliveryOn = store?.deliveryEnabled ?? false
 
   const { data: zones = [], isLoading: zonesLoading } = useDeliveryZones(storeId)
   const { data: agents = [], isLoading: agentsLoading } =
@@ -59,6 +77,11 @@ export default function DeliveryPage() {
     pricingMode: "fixed" as "fixed" | "free_above_minimum",
     fee: "0",
     freeDeliveryMinimum: "",
+  })
+  const [mapValue, setMapValue] = useState<ZoneMapValue>({
+    lat: null,
+    lng: null,
+    radiusKm: 3,
   })
   const [previewSubtotal, setPreviewSubtotal] = useState("10000")
   const [agentForm, setAgentForm] = useState({
@@ -79,6 +102,10 @@ export default function DeliveryPage() {
     )
   }, [zoneForm, previewSubtotal])
 
+  const unpinnedActiveZones = zones.filter(
+    (z) => z.isActive && (z.mapLat == null || z.mapLng == null)
+  ).length
+
   if (!storeId) {
     return (
       <div className="space-y-2">
@@ -98,6 +125,10 @@ export default function DeliveryPage() {
       toast.error("Zone name is required")
       return
     }
+    if (deliveryOn && (mapValue.lat == null || mapValue.lng == null)) {
+      toast.error("Pin the zone on the map before enabling online delivery coverage")
+      return
+    }
     await createZone.mutateAsync({
       body: {
         storeId,
@@ -106,6 +137,9 @@ export default function DeliveryPage() {
         pricingMode: zoneForm.pricingMode,
         fee: zoneForm.fee,
         freeDeliveryMinimum: zoneForm.freeDeliveryMinimum || null,
+        mapLat: mapValue.lat != null ? String(mapValue.lat) : null,
+        mapLng: mapValue.lng != null ? String(mapValue.lng) : null,
+        mapRadiusKm: String(mapValue.radiusKm),
         isActive: true,
       },
     })
@@ -116,6 +150,8 @@ export default function DeliveryPage() {
       fee: "0",
       freeDeliveryMinimum: "",
     })
+    setMapValue({ lat: null, lng: null, radiusKm: 3 })
+    toast.success("Delivery zone added")
   }
 
   async function handleCreateAgent() {
@@ -140,10 +176,34 @@ export default function DeliveryPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Delivery</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Map areas with precise fees, then assign riders when orders go out.
-          Zone prices override the flat store fee when any zone is active.
+          Pin coverage on the map, set precise fees, then assign riders when
+          orders go out. Zone prices override the flat store fee when any zone
+          is active.
         </p>
       </div>
+
+      {deliveryOn ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <p className="font-medium">Online delivery is on</p>
+          <p className="mt-1 text-amber-900/90">
+            Only offer delivery where you can actually fulfill it. Pin each zone
+            with a radius so buyers and riders know the coverage.{" "}
+            {unpinnedActiveZones > 0
+              ? `${unpinnedActiveZones} active zone${unpinnedActiveZones === 1 ? "" : "s"} still need a map pin.`
+              : "All active zones are pinned."}{" "}
+            Toggle delivery in{" "}
+            <Link href="/dashboard/settings" className="underline underline-offset-2">
+              settings
+            </Link>
+            .
+          </p>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+          Delivery is off in store settings. You can still draft zones and map
+          pins now, then turn delivery on when you are ready to take orders.
+        </div>
+      )}
 
       <Tabs
         value={tab}
@@ -167,10 +227,19 @@ export default function DeliveryPage() {
             <div className="mb-4">
               <h2 className="text-base font-semibold">Add delivery zone</h2>
               <p className="text-sm text-muted-foreground">
-                Buyers pick a zone at checkout. Free-delivery thresholds use the
-                cart total after discounts.
+                Search or click the map to pin coverage. Buyers pick a zone at
+                checkout. Free-delivery thresholds use the cart total after
+                discounts.
               </p>
             </div>
+
+            <DeliveryZoneMap
+              value={mapValue}
+              onChange={setMapValue}
+              searchHint={zoneForm.name || zoneForm.areasText || undefined}
+              className="mb-6"
+            />
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="zone-name">Zone name</Label>
@@ -279,7 +348,8 @@ export default function DeliveryPage() {
               <p className="text-sm text-muted-foreground">Loading…</p>
             ) : zones.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Add your first delivery area (e.g. Douala – Bonanjo).
+                Add your first delivery area and pin it on the map (e.g. Douala
+                – Bonanjo).
               </p>
             ) : (
               <ul className="divide-y divide-border">
@@ -296,18 +366,31 @@ export default function DeliveryPage() {
                           ? ` · free above ${formatMoney(zone.freeDeliveryMinimum, currency)}`
                           : ""}
                         {zone.areasText ? ` · ${zone.areasText}` : ""}
+                        {zone.mapLat && zone.mapLng
+                          ? ` · map ${zone.mapRadiusKm} km`
+                          : " · not pinned"}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="flex items-center gap-2">
                         <Switch
                           checked={zone.isActive}
-                          onCheckedChange={(checked) =>
+                          onCheckedChange={(checked) => {
+                            if (
+                              checked &&
+                              deliveryOn &&
+                              (zone.mapLat == null || zone.mapLng == null)
+                            ) {
+                              toast.error(
+                                "Pin this zone on the map before activating it while delivery is on"
+                              )
+                              return
+                            }
                             updateZone.mutate({
                               params: { zoneId: zone.id },
                               body: { isActive: checked },
                             })
-                          }
+                          }}
                         />
                         <span className="text-xs text-muted-foreground">
                           {zone.isActive ? "Active" : "Off"}
@@ -338,6 +421,7 @@ export default function DeliveryPage() {
               <h2 className="text-base font-semibold">Add a rider</h2>
               <p className="text-sm text-muted-foreground">
                 Assign riders from the orders page when dispatching deliveries.
+                Keep riders only for zones you can cover on the map.
               </p>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">

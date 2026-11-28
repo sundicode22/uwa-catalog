@@ -23,6 +23,9 @@ export const deliveryController = {
       pricingMode?: "fixed" | "free_above_minimum"
       fee: string
       freeDeliveryMinimum?: string | null
+      mapLat?: string | null
+      mapLng?: string | null
+      mapRadiusKm?: string | null
       isActive?: boolean
       sortOrder?: number
     }
@@ -41,6 +44,9 @@ export const deliveryController = {
       pricingMode?: "fixed" | "free_above_minimum"
       fee?: string
       freeDeliveryMinimum?: string | null
+      mapLat?: string | null
+      mapLng?: string | null
+      mapRadiusKm?: string | null
       isActive?: boolean
       sortOrder?: number
     }

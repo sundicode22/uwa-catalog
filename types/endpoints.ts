@@ -171,6 +171,9 @@ export interface ApiEndpoints {
       pricingMode?: DeliveryZonePricingMode
       fee: string
       freeDeliveryMinimum?: string | null
+      mapLat?: string | null
+      mapLng?: string | null
+      mapRadiusKm?: string | null
       isActive?: boolean
       sortOrder?: number
     }
@@ -184,6 +187,9 @@ export interface ApiEndpoints {
       pricingMode?: DeliveryZonePricingMode
       fee?: string
       freeDeliveryMinimum?: string | null
+      mapLat?: string | null
+      mapLng?: string | null
+      mapRadiusKm?: string | null
       isActive?: boolean
       sortOrder?: number
     }

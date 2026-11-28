@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/form"
 import { ImageUploader } from "@/components/uploads/image-uploader"
 import { ProductOptionsEditor } from "@/components/products/variations-modifiers-editor"
+import { SeoFieldHints } from "@/components/seo/seo-field-hints"
 import { useCategories } from "@/hooks/use-categories"
 import { useProductOptions } from "@/hooks/use-products"
 import { useStore } from "@/hooks/use-store"
@@ -176,11 +177,23 @@ export function ProductForm({
               <FormItem>
                 <FormLabel>Description</FormLabel>
                 <FormControl>
-                  <Textarea {...field} />
+                  <Textarea
+                    {...field}
+                    placeholder="What it is, size/options, who it’s for. Mention pickup or delivery areas if relevant."
+                    rows={4}
+                  />
                 </FormControl>
+                <FormDescription>
+                  Used for Google and social previews. Aim for ~120–160 characters.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
+          />
+          <SeoFieldHints
+            title={form.watch("name")}
+            description={form.watch("description")}
+            storeName={store?.name}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <FormField

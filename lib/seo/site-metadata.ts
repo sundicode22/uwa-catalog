@@ -6,15 +6,18 @@ const SITE_KEYWORDS = [
   "product catalog",
   "online storefront",
   "WhatsApp orders",
+  "Mobile Money",
+  "delivery zones",
   "inventory management",
   "catalog maker",
+  "Cameroon sellers",
   "small business selling",
   "shareable catalog",
   "mobile commerce",
 ] as const
 
 export const DEFAULT_SITE_DESCRIPTION =
-  "Publish beautiful product catalogs in minutes. Manage inventory, accept orders with WhatsApp checkout, and share a branded storefront link — no custom website needed."
+  "Publish beautiful product catalogs in minutes. Manage inventory, accept WhatsApp and MoMo-friendly orders, map local delivery zones, and share a branded storefront — no custom website needed."
 
 type BuildSiteMetadataInput = {
   siteName?: string

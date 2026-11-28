@@ -12,11 +12,32 @@ function serializeZone(row: typeof deliveryZones.$inferSelect) {
     pricingMode: row.pricingMode,
     fee: row.fee,
     freeDeliveryMinimum: row.freeDeliveryMinimum,
+    mapLat: row.mapLat,
+    mapLng: row.mapLng,
+    mapRadiusKm: row.mapRadiusKm ?? "3",
     isActive: row.isActive,
     sortOrder: row.sortOrder,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   }
+}
+
+function normalizeMapCoord(value: string | null | undefined, kind: "lat" | "lng") {
+  if (value == null || value.trim() === "") return null
+  const n = Number.parseFloat(value)
+  if (!Number.isFinite(n)) badRequest(`Invalid map ${kind}`)
+  if (kind === "lat" && (n < -90 || n > 90)) badRequest("Invalid map latitude")
+  if (kind === "lng" && (n < -180 || n > 180)) badRequest("Invalid map longitude")
+  return n.toFixed(6)
+}
+
+function normalizeMapRadius(value: string | null | undefined) {
+  if (value == null || value.trim() === "") return "3"
+  const n = Number.parseFloat(value)
+  if (!Number.isFinite(n) || n < 0.5 || n > 100) {
+    badRequest("Map radius must be between 0.5 and 100 km")
+  }
+  return n.toFixed(2)
 }
 
 function serializeAgent(row: typeof deliveryAgents.$inferSelect) {
@@ -76,6 +97,9 @@ export const deliveryService = {
       pricingMode?: "fixed" | "free_above_minimum"
       fee: string
       freeDeliveryMinimum?: string | null
+      mapLat?: string | null
+      mapLng?: string | null
+      mapRadiusKm?: string | null
       isActive?: boolean
       sortOrder?: number
     }
@@ -86,6 +110,12 @@ export const deliveryService = {
     const fee = parseFloat(input.fee)
     if (!Number.isFinite(fee) || fee < 0) badRequest("Invalid delivery fee")
 
+    const mapLat = normalizeMapCoord(input.mapLat, "lat")
+    const mapLng = normalizeMapCoord(input.mapLng, "lng")
+    if ((mapLat && !mapLng) || (!mapLat && mapLng)) {
+      badRequest("Both map latitude and longitude are required")
+    }
+
     const [row] = await db
       .insert(deliveryZones)
       .values({
@@ -95,6 +125,9 @@ export const deliveryService = {
         pricingMode: input.pricingMode ?? "fixed",
         fee: fee.toFixed(2),
         freeDeliveryMinimum: input.freeDeliveryMinimum?.trim() || null,
+        mapLat,
+        mapLng,
+        mapRadiusKm: normalizeMapRadius(input.mapRadiusKm),
         isActive: input.isActive ?? true,
         sortOrder: input.sortOrder ?? 0,
       })
@@ -112,6 +145,9 @@ export const deliveryService = {
       pricingMode?: "fixed" | "free_above_minimum"
       fee?: string
       freeDeliveryMinimum?: string | null
+      mapLat?: string | null
+      mapLng?: string | null
+      mapRadiusKm?: string | null
       isActive?: boolean
       sortOrder?: number
     }
@@ -142,6 +178,22 @@ export const deliveryService = {
     }
     if (input.freeDeliveryMinimum !== undefined) {
       patch.freeDeliveryMinimum = input.freeDeliveryMinimum?.trim() || null
+    }
+    if (input.mapLat !== undefined || input.mapLng !== undefined) {
+      const latSource =
+        input.mapLat !== undefined ? input.mapLat : existing.mapLat
+      const lngSource =
+        input.mapLng !== undefined ? input.mapLng : existing.mapLng
+      const mapLat = normalizeMapCoord(latSource, "lat")
+      const mapLng = normalizeMapCoord(lngSource, "lng")
+      if ((mapLat && !mapLng) || (!mapLat && mapLng)) {
+        badRequest("Both map latitude and longitude are required")
+      }
+      patch.mapLat = mapLat
+      patch.mapLng = mapLng
+    }
+    if (input.mapRadiusKm !== undefined) {
+      patch.mapRadiusKm = normalizeMapRadius(input.mapRadiusKm)
     }
     if (input.isActive !== undefined) patch.isActive = input.isActive
     if (input.sortOrder !== undefined) patch.sortOrder = input.sortOrder

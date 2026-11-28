@@ -31,6 +31,7 @@ import {
 import { DiscountCodesCard } from "@/components/dashboard/discount-codes-card"
 import { DomainSettingsCard } from "@/components/dashboard/domain-settings-card"
 import { FapshiSetupCard } from "@/components/dashboard/fapshi-setup-card"
+import { SeoFieldHints } from "@/components/seo/seo-field-hints"
 import { StoreImageUpload } from "@/components/uploads/store-image-upload"
 import { useStore } from "@/hooks/use-store"
 import { useApiMutation } from "@/hooks/use-api"
@@ -167,11 +168,22 @@ export default function SettingsPage() {
                   <FormItem>
                     <FormLabel>Description</FormLabel>
                     <FormControl>
-                      <Textarea {...field} />
+                      <Textarea
+                        {...field}
+                        placeholder="City, what you sell, pickup or delivery. Shows in Google and social shares."
+                        rows={3}
+                      />
                     </FormControl>
+                    <FormDescription>
+                      SEO tip: ~120–160 characters with your city and category.
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
+              />
+              <SeoFieldHints
+                title={form.watch("name")}
+                description={form.watch("description")}
               />
               <FormField
                 control={form.control}
@@ -350,8 +362,9 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>Delivery & pickup</CardTitle>
               <CardDescription>
-                How customers receive orders. Active delivery zones override the
-                flat fee below — manage them under Delivery.
+                Only enable delivery when you can fulfill mapped zones with
+                riders. Active delivery zones override the flat fee below —
+                manage pins and fees under Delivery.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -371,11 +384,28 @@ export default function SettingsPage() {
                 control={form.control}
                 name="deliveryEnabled"
                 render={({ field }) => (
-                  <FormItem className="flex items-center justify-between">
-                    <FormLabel>Delivery enabled</FormLabel>
-                    <FormControl>
-                      <Switch checked={field.value} onCheckedChange={field.onChange} />
-                    </FormControl>
+                  <FormItem className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <FormLabel>Delivery enabled</FormLabel>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </div>
+                    {field.value ? (
+                      <p className="text-xs text-muted-foreground">
+                        Pin each zone on the map and add at least one rider before
+                        promising delivery.{" "}
+                        <Link
+                          href="/dashboard/delivery"
+                          className="text-primary underline-offset-4 hover:underline"
+                        >
+                          Open Delivery
+                        </Link>
+                      </p>
+                    ) : null}
                   </FormItem>
                 )}
               />

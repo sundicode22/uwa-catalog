@@ -50,15 +50,44 @@ export function buildStoreJsonLd({
   description,
   coverImageUrl,
   logoUrl,
+  customDomain,
+  deliveryEnabled,
+  pickupEnabled,
+  currency,
 }: {
   storeName: string
   storeSlug: string
   description?: string | null
   coverImageUrl?: string | null
   logoUrl?: string | null
+  customDomain?: string | null
+  deliveryEnabled?: boolean
+  pickupEnabled?: boolean
+  currency?: string | null
 }) {
-  const url = absoluteUrl(getStorePath(storeSlug))
+  const customOrigin = customDomain
+    ? `https://${customDomain.replace(/^https?:\/\//, "")}`
+    : null
+  const url = customOrigin ?? absoluteUrl(getStorePath(storeSlug))
   const image = coverImageUrl ?? logoUrl ?? undefined
+  const offerCatalog: Array<Record<string, unknown>> = []
+  if (pickupEnabled !== false) {
+    offerCatalog.push({
+      "@type": "Offer",
+      name: "Store pickup",
+      availability: "https://schema.org/InStoreOnly",
+    })
+  }
+  if (deliveryEnabled) {
+    offerCatalog.push({
+      "@type": "Offer",
+      name: "Local delivery",
+      availability: "https://schema.org/OnlineOnly",
+      ...(currency
+        ? { priceCurrency: currency, shippingDetails: { "@type": "OfferShippingDetails" } }
+        : {}),
+    })
+  }
 
   return {
     "@context": "https://schema.org",
@@ -79,6 +108,11 @@ export function buildStoreJsonLd({
         description: description ?? undefined,
         ...(image ? { image } : {}),
         ...(logoUrl ? { logo: logoUrl } : {}),
+        ...(offerCatalog.length
+          ? {
+              makesOffer: offerCatalog,
+            }
+          : {}),
       },
     ],
   }

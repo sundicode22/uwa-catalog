@@ -3,11 +3,28 @@ import {
   catalogEntryPath,
   getPublicCatalogIndex,
 } from "@/lib/catalog/get-public-catalog-index"
+import { db, stores } from "@/lib/db"
+import { and, eq, isNotNull } from "drizzle-orm"
 import { routing } from "@/i18n/routing"
 import { absoluteUrl } from "@/lib/seo/site"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries = await getPublicCatalogIndex()
+  const [entries, customDomainStores] = await Promise.all([
+    getPublicCatalogIndex(),
+    db
+      .select({
+        customDomain: stores.customDomain,
+        updatedAt: stores.updatedAt,
+      })
+      .from(stores)
+      .where(
+        and(
+          eq(stores.isPublished, true),
+          eq(stores.domainStatus, "active"),
+          isNotNull(stores.customDomain)
+        )
+      ),
+  ])
   const now = new Date()
 
   const homeUrls: MetadataRoute.Sitemap = routing.locales.map((locale) => ({
@@ -27,5 +44,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: entry.type === "product" ? 0.8 : 0.9,
   }))
 
-  return [...homeUrls, ...catalogUrls]
+  const domainUrls: MetadataRoute.Sitemap = customDomainStores
+    .filter((row) => row.customDomain)
+    .map((row) => {
+      const host = row.customDomain!.replace(/^https?:\/\//, "").replace(/\/$/, "")
+      return {
+        url: `https://${host}/`,
+        lastModified: row.updatedAt,
+        changeFrequency: "daily" as const,
+        priority: 0.95,
+      }
+    })
+
+  return [...homeUrls, ...catalogUrls, ...domainUrls]
 }

@@ -9,6 +9,9 @@ export const createDeliveryZoneBody = t.Object({
   ),
   fee: t.String(),
   freeDeliveryMinimum: t.Optional(t.Nullable(t.String())),
+  mapLat: t.Optional(t.Nullable(t.String())),
+  mapLng: t.Optional(t.Nullable(t.String())),
+  mapRadiusKm: t.Optional(t.Nullable(t.String())),
   isActive: t.Optional(t.Boolean()),
   sortOrder: t.Optional(t.Number()),
 })
@@ -21,6 +24,9 @@ export const updateDeliveryZoneBody = t.Object({
   ),
   fee: t.Optional(t.String()),
   freeDeliveryMinimum: t.Optional(t.Nullable(t.String())),
+  mapLat: t.Optional(t.Nullable(t.String())),
+  mapLng: t.Optional(t.Nullable(t.String())),
+  mapRadiusKm: t.Optional(t.Nullable(t.String())),
   isActive: t.Optional(t.Boolean()),
   sortOrder: t.Optional(t.Number()),
 })
