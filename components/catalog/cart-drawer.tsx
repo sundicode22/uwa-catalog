@@ -30,7 +30,9 @@ import {
   calculateDeliveryFee,
   calculateOrderTotal,
   calculateSubtotal,
+  postDiscountSubtotal,
 } from "@/lib/checkout/totals"
+import { usePublicDeliveryZones } from "@/hooks/use-delivery"
 import { getSiteUrl } from "@/lib/seo/site"
 import {
   buildWhatsAppOrderMessage,
@@ -78,13 +80,19 @@ export function CartDrawer({ store, showFab = true }: CartDrawerProps) {
     amount: number
   } | null>(null)
   const [payOnline, setPayOnline] = useState(false)
+  const [deliveryZoneId, setDeliveryZoneId] = useState("")
   const createOrder = useCreateOrder(store.id)
   const validateDiscount = useValidateDiscount()
+  const { data: deliveryZones = [] } = usePublicDeliveryZones(
+    store.deliveryEnabled ? store.id : undefined
+  )
   const isWhatsAppMode = store.orderMode === "whatsapp"
   const deliveryAvailable = store.deliveryEnabled ?? false
   const pickupAvailable = store.pickupEnabled ?? true
   const showDeliveryCheckbox = deliveryAvailable && pickupAvailable
   const wantsDelivery = fulfillmentType === "delivery"
+  const selectedZone =
+    deliveryZones.find((zone) => zone.id === deliveryZoneId) ?? null
 
   const canPayOnline =
     store.storefrontPaymentsEnabled &&
@@ -101,18 +109,19 @@ export function CartDrawer({ store, showFab = true }: CartDrawerProps) {
       ),
     [items]
   )
+  const discountAmount = appliedDiscount?.amount ?? 0
   const deliveryFee = useMemo(
     () =>
       calculateDeliveryFee({
-        subtotal,
+        subtotal: postDiscountSubtotal(subtotal, discountAmount),
         fulfillmentType,
         deliveryEnabled: store.deliveryEnabled ?? false,
         deliveryFee: store.deliveryFee ?? "0",
         freeDeliveryMinimum: store.freeDeliveryMinimum,
+        zone: selectedZone,
       }),
-    [subtotal, fulfillmentType, store]
+    [subtotal, discountAmount, fulfillmentType, store, selectedZone]
   )
-  const discountAmount = appliedDiscount?.amount ?? 0
   const orderTotal = useMemo(
     () =>
       calculateOrderTotal({
@@ -156,6 +165,14 @@ export function CartDrawer({ store, showFab = true }: CartDrawerProps) {
       toast.error(t("deliveryAddressRequired"))
       return
     }
+    if (
+      fulfillmentType === "delivery" &&
+      deliveryZones.length > 0 &&
+      !deliveryZoneId
+    ) {
+      toast.error("Please select a delivery area")
+      return
+    }
 
     for (const item of items) {
       if (!isInStock(item.product)) {
@@ -195,6 +212,10 @@ export function CartDrawer({ store, showFab = true }: CartDrawerProps) {
           items: orderItems,
           source: isWhatsAppMode ? "whatsapp" : "checkout",
           fulfillmentType,
+          deliveryZoneId:
+            fulfillmentType === "delivery" && deliveryZoneId
+              ? deliveryZoneId
+              : undefined,
           discountCode: appliedDiscount?.code,
           payOnline: canPayOnline && payOnline ? true : undefined,
         },
@@ -440,6 +461,23 @@ export function CartDrawer({ store, showFab = true }: CartDrawerProps) {
               />
               {wantsDelivery ? (
                 <div className="space-y-3">
+                  {deliveryZones.length > 0 ? (
+                    <select
+                      className="flex h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      value={deliveryZoneId}
+                      onChange={(e) => setDeliveryZoneId(e.target.value)}
+                      required
+                    >
+                      <option value="">Select delivery area</option>
+                      {deliveryZones.map((zone) => (
+                        <option key={zone.id} value={zone.id}>
+                          {zone.name}
+                          {zone.areasText ? ` (${zone.areasText})` : ""} —{" "}
+                          {formatMoney(zone.fee, store.currency)}
+                        </option>
+                      ))}
+                    </select>
+                  ) : null}
                   <FormInput
                     className="rounded-xl bg-background"
                     placeholder={t("addressPlaceholder")}

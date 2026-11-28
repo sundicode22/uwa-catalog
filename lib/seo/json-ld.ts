@@ -95,6 +95,8 @@ export function buildProductJsonLd({
   storeName,
   storeSlug,
   categoryName,
+  inventory,
+  customDomain,
 }: {
   productId: string
   productName: string
@@ -106,9 +108,22 @@ export function buildProductJsonLd({
   storeName: string
   storeSlug: string
   categoryName?: string | null
+  inventory?: number | null
+  customDomain?: string | null
 }) {
-  const url = absoluteUrl(getProductPath(storeSlug, productSlug))
-  const storeUrl = absoluteUrl(getStorePath(storeSlug))
+  const customOrigin = customDomain
+    ? `https://${customDomain.replace(/^https?:\/\//, "")}`
+    : null
+  const url = customOrigin
+    ? `${customOrigin}/products/${productSlug}`
+    : absoluteUrl(getProductPath(storeSlug, productSlug))
+  const storeUrl = customOrigin
+    ? `${customOrigin}/`
+    : absoluteUrl(getStorePath(storeSlug))
+  const availability =
+    inventory !== null && inventory !== undefined && inventory <= 0
+      ? "https://schema.org/OutOfStock"
+      : "https://schema.org/InStock"
 
   return {
     "@context": "https://schema.org",
@@ -147,7 +162,7 @@ export function buildProductJsonLd({
           url,
           priceCurrency: currency,
           price,
-          availability: "https://schema.org/InStock",
+          availability,
           seller: {
             "@type": "Organization",
             name: storeName,

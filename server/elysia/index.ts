@@ -19,6 +19,8 @@ import { checkoutRoutes } from "./routes/checkout.route"
 import { walletRoutes } from "./routes/wallet.route"
 import { adminRoutes } from "./routes/admin.route"
 import { analyticsRoutes } from "./routes/analytics.route"
+import { deliveryRoutes } from "./routes/delivery.route"
+import { domainRoutes } from "./routes/domain.route"
 
 export const app = new Elysia({ prefix: "/api" })
   .use(responsePlugin)
@@ -39,5 +41,7 @@ export const app = new Elysia({ prefix: "/api" })
   .use(walletRoutes)
   .use(adminRoutes)
   .use(analyticsRoutes)
+  .use(deliveryRoutes)
+  .use(domainRoutes)
 
 export type App = typeof app

@@ -16,6 +16,8 @@ import {
   QrCodeIcon,
   ShieldIcon,
   WalletIcon,
+  MapPinIcon,
+  BikeIcon,
 } from "lucide-react"
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
@@ -33,96 +35,115 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const t = useTranslations("nav")
   const isPlatformAdmin = session?.user?.isPlatformAdmin === true
 
-  const navItems = [
+  const groups = [
     {
-      title: t("overview"),
-      url: "/dashboard",
-      icon: <LayoutDashboardIcon />,
-      items: [],
+      label: t("groupCatalog"),
+      items: [
+        {
+          title: t("overview"),
+          url: "/dashboard",
+          icon: <LayoutDashboardIcon />,
+        },
+        {
+          title: t("stores"),
+          url: "/dashboard/stores",
+          icon: <StoreIcon />,
+        },
+        {
+          title: t("products"),
+          url: "/dashboard/products",
+          icon: <PackageIcon />,
+        },
+        {
+          title: t("categories"),
+          url: "/dashboard/categories",
+          icon: <FolderTreeIcon />,
+        },
+      ],
     },
     {
-      title: t("stores"),
-      url: "/dashboard/stores",
-      icon: <StoreIcon />,
-      items: [],
+      label: t("groupSales"),
+      items: [
+        {
+          title: t("orders"),
+          url: "/dashboard/orders",
+          icon: <ShoppingCartIcon />,
+        },
+        {
+          title: t("customers"),
+          url: "/dashboard/customers",
+          icon: <UsersIcon />,
+        },
+        {
+          title: t("transactions"),
+          url: "/dashboard/transactions",
+          icon: <ReceiptIcon />,
+        },
+      ],
     },
     {
-      title: t("products"),
-      url: "/dashboard/products",
-      icon: <PackageIcon />,
-      items: [],
+      label: t("groupDelivery"),
+      items: [
+        {
+          title: t("deliveryZones"),
+          url: "/dashboard/delivery?tab=zones",
+          icon: <MapPinIcon />,
+        },
+        {
+          title: t("deliveryAgents"),
+          url: "/dashboard/delivery?tab=agents",
+          icon: <BikeIcon />,
+        },
+      ],
     },
     {
-      title: t("categories"),
-      url: "/dashboard/categories",
-      icon: <FolderTreeIcon />,
-      items: [],
+      label: t("groupMoney"),
+      items: [
+        {
+          title: t("wallet"),
+          url: "/dashboard/wallet",
+          icon: <WalletIcon />,
+        },
+        {
+          title: t("billing"),
+          url: "/dashboard/billing",
+          icon: <CreditCardIcon />,
+        },
+      ],
     },
     {
-      title: t("orders"),
-      url: "/dashboard/orders",
-      icon: <ShoppingCartIcon />,
-      items: [],
+      label: t("groupStore"),
+      items: [
+        {
+          title: t("share"),
+          url: "/dashboard/share",
+          icon: <QrCodeIcon />,
+        },
+        {
+          title: t("settings"),
+          url: "/dashboard/settings",
+          icon: <SettingsIcon />,
+        },
+        ...(isPlatformAdmin
+          ? [
+              {
+                title: "System admin",
+                url: "/admin",
+                icon: <ShieldIcon />,
+              },
+            ]
+          : []),
+      ],
     },
-    {
-      title: t("customers"),
-      url: "/dashboard/customers",
-      icon: <UsersIcon />,
-      items: [],
-    },
-    {
-      title: t("transactions"),
-      url: "/dashboard/transactions",
-      icon: <ReceiptIcon />,
-      items: [],
-    },
-    {
-      title: t("wallet"),
-      url: "/dashboard/wallet",
-      icon: <WalletIcon />,
-      items: [],
-    },
-    {
-      title: t("share"),
-      url: "/dashboard/share",
-      icon: <QrCodeIcon />,
-      items: [],
-    },
-    {
-      title: t("billing"),
-      url: "/dashboard/billing",
-      icon: <CreditCardIcon />,
-      items: [],
-    },
-    {
-      title: t("settings"),
-      url: "/dashboard/settings",
-      icon: <SettingsIcon />,
-      items: [],
-    },
-    ...(isPlatformAdmin
-      ? [
-          {
-            title: "System admin",
-            url: "/admin",
-            icon: <ShieldIcon />,
-            items: [],
-          },
-        ]
-      : []),
   ]
 
   return (
-    <Sidebar
-      collapsible="icon"
-      className="border-r-0"
-      {...props}
-    >
+    <Sidebar variant="inset" collapsible="icon" className="border-r-0" {...props}>
       <SidebarHeader>
         <StoreSwitcher />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={navItems} />
+        <NavMain groups={groups} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser

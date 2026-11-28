@@ -2,6 +2,9 @@ import type {
   CreateCategoryInput,
   CreateOrderInput,
   CreateDiscountCodeInput,
+  DeliveryAgent,
+  DeliveryZone,
+  DeliveryZonePricingMode,
   DiscountCode,
   CreateProductInput,
   CreateStoreInput,
@@ -148,6 +151,105 @@ export interface ApiEndpoints {
     params: { id: string }
     body: UpdateOrderStatusInput
     response: Order
+  }
+
+  "GET /stores/:storeId/delivery-zones": {
+    params: { storeId: string }
+    response: DeliveryZone[]
+  }
+  "GET /stores/:storeId/delivery-zones/public": {
+    params: { storeId: string }
+    response: DeliveryZone[]
+  }
+  "POST /delivery-zones": {
+    body: {
+      storeId: string
+      name: string
+      areasText?: string | null
+      pricingMode?: DeliveryZonePricingMode
+      fee: string
+      freeDeliveryMinimum?: string | null
+      isActive?: boolean
+      sortOrder?: number
+    }
+    response: DeliveryZone
+  }
+  "PATCH /delivery-zones/:zoneId": {
+    params: { zoneId: string }
+    body: {
+      name?: string
+      areasText?: string | null
+      pricingMode?: DeliveryZonePricingMode
+      fee?: string
+      freeDeliveryMinimum?: string | null
+      isActive?: boolean
+      sortOrder?: number
+    }
+    response: DeliveryZone
+  }
+  "DELETE /delivery-zones/:zoneId": {
+    params: { zoneId: string }
+    response: { ok: true }
+  }
+  "GET /stores/:storeId/delivery-agents": {
+    params: { storeId: string }
+    response: DeliveryAgent[]
+  }
+  "POST /delivery-agents": {
+    body: {
+      storeId: string
+      name: string
+      phone: string
+      whatsapp?: string | null
+      isActive?: boolean
+    }
+    response: DeliveryAgent
+  }
+  "PATCH /delivery-agents/:agentId": {
+    params: { agentId: string }
+    body: {
+      name?: string
+      phone?: string
+      whatsapp?: string | null
+      isActive?: boolean
+    }
+    response: DeliveryAgent
+  }
+  "DELETE /delivery-agents/:agentId": {
+    params: { agentId: string }
+    response: { ok: true }
+  }
+
+  "POST /stores/:storeId/domain": {
+    params: { storeId: string }
+    body: { domain: string }
+    response: {
+      store: Store
+      dns: {
+        cnameHost: string
+        cnameTarget: string
+        txtHost: string
+        txtValue: string
+      }
+    }
+  }
+  "POST /stores/:storeId/domain/verify": {
+    params: { storeId: string }
+    response: {
+      store: Store
+      verified: boolean
+      error: string | null
+      dns: {
+        cnameHost: string
+        cnameTarget: string
+        txtHost: string
+        txtValue: string
+      }
+    }
+  }
+  "DELETE /stores/:storeId/domain": {
+    params: { storeId: string }
+    response: Store
   }
 
   "GET /stores/:storeId/customers": {

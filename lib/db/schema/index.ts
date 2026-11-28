@@ -23,8 +23,20 @@ export const catalogLayoutEnum = pgEnum("catalog_layout", [
 export const orderStatusEnum = pgEnum("order_status", [
   "pending",
   "confirmed",
+  "out_for_delivery",
   "fulfilled",
   "cancelled",
+])
+export const deliveryZonePricingModeEnum = pgEnum("delivery_zone_pricing_mode", [
+  "fixed",
+  "free_above_minimum",
+])
+export const domainStatusEnum = pgEnum("domain_status", [
+  "none",
+  "pending_dns",
+  "verifying",
+  "active",
+  "error",
 ])
 export const orderSourceEnum = pgEnum("order_source", ["whatsapp", "checkout"])
 export const fulfillmentTypeEnum = pgEnum("fulfillment_type", ["pickup", "delivery"])
@@ -272,13 +284,64 @@ export const stores = pgTable(
     storefrontPaymentsEnabled: boolean("storefront_payments_enabled")
       .default(false)
       .notNull(),
+    customDomain: text("custom_domain"),
+    domainStatus: domainStatusEnum("domain_status").default("none").notNull(),
+    domainVerifiedAt: timestamp("domain_verified_at", { mode: "date" }),
+    domainVerificationToken: text("domain_verification_token"),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex("stores_slug_idx").on(table.slug),
     index("stores_owner_idx").on(table.ownerId),
+    uniqueIndex("stores_custom_domain_idx").on(table.customDomain),
   ]
+)
+
+export const deliveryZones = pgTable(
+  "delivery_zones",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    storeId: text("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    areasText: text("areas_text"),
+    pricingMode: deliveryZonePricingModeEnum("pricing_mode")
+      .default("fixed")
+      .notNull(),
+    fee: text("fee").default("0").notNull(),
+    freeDeliveryMinimum: text("free_delivery_minimum"),
+    isActive: boolean("is_active").default(true).notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("delivery_zones_store_idx").on(table.storeId),
+    index("delivery_zones_store_active_idx").on(table.storeId, table.isActive),
+  ]
+)
+
+export const deliveryAgents = pgTable(
+  "delivery_agents",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    storeId: text("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    phone: text("phone").notNull(),
+    whatsapp: text("whatsapp"),
+    isActive: boolean("is_active").default(true).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [index("delivery_agents_store_idx").on(table.storeId)]
 )
 
 export const categories = pgTable(
@@ -483,6 +546,14 @@ export const orders = pgTable(
     fulfillmentType: fulfillmentTypeEnum("fulfillment_type")
       .default("pickup")
       .notNull(),
+    deliveryZoneId: text("delivery_zone_id").references(() => deliveryZones.id, {
+      onDelete: "set null",
+    }),
+    deliveryZoneName: text("delivery_zone_name"),
+    deliveryAgentId: text("delivery_agent_id").references(
+      () => deliveryAgents.id,
+      { onDelete: "set null" }
+    ),
     paymentStatus: orderPaymentStatusEnum("payment_status")
       .default("not_required")
       .notNull(),
@@ -497,6 +568,8 @@ export const orders = pgTable(
     index("orders_store_idx").on(table.storeId),
     index("orders_customer_idx").on(table.customerId),
     uniqueIndex("orders_tracking_token_idx").on(table.trackingToken),
+    index("orders_store_status_idx").on(table.storeId, table.status),
+    index("orders_delivery_agent_idx").on(table.deliveryAgentId),
   ]
 )
 
@@ -705,12 +778,17 @@ export const withdrawalRequests = pgTable(
     reviewedBy: text("reviewed_by"),
     reviewedAt: timestamp("reviewed_at", { mode: "date" }),
     paidAt: timestamp("paid_at", { mode: "date" }),
+    providerRef: text("provider_ref"),
+    providerStatus: text("provider_status"),
+    idempotencyKey: text("idempotency_key"),
+    failureReason: text("failure_reason"),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
   },
   (table) => [
     index("withdrawal_requests_status_created_idx").on(table.status, table.createdAt),
     index("withdrawal_requests_user_idx").on(table.userId),
+    uniqueIndex("withdrawal_requests_idempotency_idx").on(table.idempotencyKey),
   ]
 )
 

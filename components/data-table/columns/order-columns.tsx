@@ -12,20 +12,35 @@ import {
 import { OrderItemsCell } from "@/components/data-table/order-items-cell"
 import { createSelectColumn } from "@/components/data-table/select-column"
 import { formatDateTime, formatMoney } from "@/lib/format"
-import type { Order, OrderStatus } from "@/types/domain"
+import type { DeliveryAgent, Order, OrderStatus } from "@/types/domain"
 
-const statusColors: Record<OrderStatus, "default" | "secondary" | "destructive" | "outline"> = {
+const statusColors: Record<
+  OrderStatus,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   pending: "secondary",
   confirmed: "default",
+  out_for_delivery: "default",
   fulfilled: "outline",
   cancelled: "destructive",
 }
 
+const ALL_STATUSES: OrderStatus[] = [
+  "pending",
+  "confirmed",
+  "out_for_delivery",
+  "fulfilled",
+  "cancelled",
+]
+
 export function getOrderColumns(actions: {
   onStatusChange: (order: Order, status: OrderStatus) => void
+  onAssignAgent?: (order: Order, agentId: string | null) => void
+  agents?: DeliveryAgent[]
   currency?: string
 }): ColumnDef<Order>[] {
   const currency = actions.currency ?? "USD"
+  const agents = actions.agents ?? []
 
   return [
     createSelectColumn<Order>(),
@@ -37,6 +52,16 @@ export function getOrderColumns(actions: {
       cell: ({ row }) => (
         <OrderItemsCell items={row.original.items} currency={currency} />
       ),
+    },
+    {
+      id: "zone",
+      header: "Zone",
+      cell: ({ row }) =>
+        row.original.deliveryZoneName ? (
+          <span className="text-sm">{row.original.deliveryZoneName}</span>
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        ),
     },
     {
       accessorKey: "total",
@@ -64,21 +89,57 @@ export function getOrderColumns(actions: {
             actions.onStatusChange(row.original, value as OrderStatus)
           }
         >
-          <SelectTrigger className="w-32">
+          <SelectTrigger className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {(["pending", "confirmed", "fulfilled", "cancelled"] as OrderStatus[]).map(
-              (status) => (
-                <SelectItem key={status} value={status}>
-                  <Badge variant={statusColors[status]}>{status}</Badge>
-                </SelectItem>
-              )
-            )}
+            {ALL_STATUSES.map((status) => (
+              <SelectItem key={status} value={status}>
+                <Badge variant={statusColors[status]}>
+                  {status.replaceAll("_", " ")}
+                </Badge>
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       ),
     },
+    ...(actions.onAssignAgent
+      ? [
+          {
+            id: "rider",
+            header: "Rider",
+            cell: ({ row }: { row: { original: Order } }) =>
+              row.original.fulfillmentType === "delivery" ? (
+                <Select
+                  value={row.original.deliveryAgentId ?? "none"}
+                  onValueChange={(value) =>
+                    actions.onAssignAgent?.(
+                      row.original,
+                      value === "none" ? null : value
+                    )
+                  }
+                >
+                  <SelectTrigger className="w-36">
+                    <SelectValue placeholder="Assign" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Unassigned</SelectItem>
+                    {agents
+                      .filter((agent) => agent.isActive)
+                      .map((agent) => (
+                        <SelectItem key={agent.id} value={agent.id}>
+                          {agent.name}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <span className="text-sm text-muted-foreground">—</span>
+              ),
+          } as ColumnDef<Order>,
+        ]
+      : []),
     {
       accessorKey: "createdAt",
       header: "Date",

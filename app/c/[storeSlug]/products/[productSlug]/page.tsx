@@ -95,6 +95,8 @@ export async function generateMetadata({
     currency,
     images: data.product.images ?? [],
     isPublished: data.store.isPublished,
+    customDomain:
+      data.store.domainStatus === "active" ? data.store.customDomain : null,
   })
 }
 
@@ -142,6 +144,11 @@ export default async function ProductDetailPage({
             storeName: data.store.name,
             storeSlug: data.store.slug,
             categoryName: data.category?.name,
+            inventory: data.product.inventory,
+            customDomain:
+              data.store.domainStatus === "active"
+                ? data.store.customDomain
+                : null,
           })}
         />
       ) : null}

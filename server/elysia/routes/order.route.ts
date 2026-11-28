@@ -15,6 +15,7 @@ export const orderRoutes = new Elysia()
         status: query.status as
           | "pending"
           | "confirmed"
+          | "out_for_delivery"
           | "fulfilled"
           | "cancelled"
           | undefined,

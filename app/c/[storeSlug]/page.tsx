@@ -30,6 +30,8 @@ export async function generateMetadata({
     coverImageUrl: store.coverImageUrl,
     logoUrl: store.logoUrl,
     isPublished: store.isPublished,
+    customDomain:
+      store.domainStatus === "active" ? store.customDomain : null,
   })
 }
 

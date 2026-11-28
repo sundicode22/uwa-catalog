@@ -8,7 +8,9 @@ import {
   calculateDeliveryFee,
   calculateOrderTotal,
   calculateSubtotal,
+  postDiscountSubtotal,
 } from "@/lib/checkout/totals"
+import { deliveryService } from "./delivery.service"
 import { productOptionsService } from "./product-options.service"
 import { orderItemsService } from "./order-items.service"
 import { subscriptionService } from "./subscription.service"
@@ -202,7 +204,13 @@ export const storeService = {
     })
 
     const orderStatusBreakdown = (
-      ["pending", "confirmed", "fulfilled", "cancelled"] as const
+      [
+        "pending",
+        "confirmed",
+        "out_for_delivery",
+        "fulfilled",
+        "cancelled",
+      ] as const
     ).map((status) => ({
       status,
       count: statusMap[status] ?? 0,
@@ -606,12 +614,44 @@ export const orderService = {
       discountAmount = parseFloat(validated.discountAmount)
     }
 
+    const activeZoneCount = await deliveryService.countActiveZones(store.id)
+    let zoneSnapshot: {
+      id: string
+      name: string
+      fee: string
+      freeDeliveryMinimum: string | null
+      pricingMode: "fixed" | "free_above_minimum"
+    } | null = null
+
+    if (fulfillmentType === "delivery") {
+      if (input.deliveryZoneId) {
+        const zone = await deliveryService.getZone(input.deliveryZoneId, store.id)
+        if (!zone || !zone.isActive) {
+          badRequest("Selected delivery zone is not available")
+        }
+        zoneSnapshot = {
+          id: zone.id,
+          name: zone.name,
+          fee: zone.fee,
+          freeDeliveryMinimum: zone.freeDeliveryMinimum,
+          pricingMode: zone.pricingMode,
+        }
+      } else if (activeZoneCount > 0) {
+        badRequest("Please select a delivery area")
+      }
+    }
+
+    const subtotalAfterDiscount = postDiscountSubtotal(
+      subtotalNum,
+      discountAmount
+    )
     const deliveryFeeNum = calculateDeliveryFee({
-      subtotal: subtotalNum,
+      subtotal: subtotalAfterDiscount,
       fulfillmentType,
       deliveryEnabled: store.deliveryEnabled,
       deliveryFee: store.deliveryFee,
       freeDeliveryMinimum: store.freeDeliveryMinimum,
+      zone: zoneSnapshot,
     })
 
     const total = calculateOrderTotal({
@@ -685,6 +725,8 @@ export const orderService = {
         discountAmount: discountAmount.toFixed(2),
         total,
         fulfillmentType,
+        deliveryZoneId: zoneSnapshot?.id ?? null,
+        deliveryZoneName: zoneSnapshot?.name ?? null,
         paymentStatus: needsPayment ? "unpaid" : "not_required",
         trackingToken,
         source,
@@ -782,9 +824,31 @@ export const orderService = {
 
   async updateStatus(id: string, userId: string, input: UpdateOrderStatusInput) {
     await tenancyService.assertOrderOwner(id, userId)
+
+    const patch: Partial<typeof orders.$inferInsert> = {
+      updatedAt: new Date(),
+    }
+    if (input.status !== undefined) patch.status = input.status
+    if (input.deliveryAgentId !== undefined) {
+      if (input.deliveryAgentId) {
+        const [existing] = await db.select().from(orders).where(eq(orders.id, id))
+        if (!existing) notFound("Order not found")
+        const agent = await deliveryService.getAgent(
+          input.deliveryAgentId,
+          existing.storeId
+        )
+        if (!agent || !agent.isActive) {
+          badRequest("Delivery agent is not available")
+        }
+        patch.deliveryAgentId = agent.id
+      } else {
+        patch.deliveryAgentId = null
+      }
+    }
+
     const [order] = await db
       .update(orders)
-      .set({ status: input.status, updatedAt: new Date() })
+      .set(patch)
       .where(eq(orders.id, id))
       .returning()
 

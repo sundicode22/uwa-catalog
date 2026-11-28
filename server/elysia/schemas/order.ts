@@ -15,15 +15,20 @@ export const createOrderBody = t.Object({
   fulfillmentType: t.Optional(
     t.Union([t.Literal("pickup"), t.Literal("delivery")])
   ),
+  deliveryZoneId: t.Optional(t.String()),
   discountCode: t.Optional(t.String()),
   payOnline: t.Optional(t.Boolean()),
 })
 
 export const updateOrderStatusBody = t.Object({
-  status: t.Union([
-    t.Literal("pending"),
-    t.Literal("confirmed"),
-    t.Literal("fulfilled"),
-    t.Literal("cancelled"),
-  ]),
+  status: t.Optional(
+    t.Union([
+      t.Literal("pending"),
+      t.Literal("confirmed"),
+      t.Literal("out_for_delivery"),
+      t.Literal("fulfilled"),
+      t.Literal("cancelled"),
+    ])
+  ),
+  deliveryAgentId: t.Optional(t.Nullable(t.String())),
 })

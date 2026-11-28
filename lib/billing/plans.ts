@@ -60,6 +60,7 @@ export const DEFAULT_BILLING_PLANS: Record<SubscriptionPlan, PlanDefinition> = {
       "10 stores",
       "1000 products per store",
       "Premium storefront layouts",
+      "Custom domain",
     ],
     sortOrder: 2,
     isPopular: false,

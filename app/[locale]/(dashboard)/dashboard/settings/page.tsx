@@ -29,6 +29,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { DiscountCodesCard } from "@/components/dashboard/discount-codes-card"
+import { DomainSettingsCard } from "@/components/dashboard/domain-settings-card"
 import { StoreImageUpload } from "@/components/uploads/store-image-upload"
 import { useStore } from "@/hooks/use-store"
 import { useApiMutation } from "@/hooks/use-api"
@@ -342,10 +343,15 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
+          <DomainSettingsCard store={store} />
+
           <Card className="border-0 bg-white shadow-none">
             <CardHeader>
               <CardTitle>Delivery & pickup</CardTitle>
-              <CardDescription>How customers receive orders</CardDescription>
+              <CardDescription>
+                How customers receive orders. Active delivery zones override the
+                flat fee below — manage them under Delivery.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <FormField

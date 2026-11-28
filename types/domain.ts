@@ -1,6 +1,18 @@
 export type OrderMode = "whatsapp" | "managed"
 export type CatalogLayout = "grid-2" | "grid-3" | "grid-4" | "list" | "masonry"
-export type OrderStatus = "pending" | "confirmed" | "fulfilled" | "cancelled"
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "out_for_delivery"
+  | "fulfilled"
+  | "cancelled"
+export type DeliveryZonePricingMode = "fixed" | "free_above_minimum"
+export type DomainStatus =
+  | "none"
+  | "pending_dns"
+  | "verifying"
+  | "active"
+  | "error"
 export type OrderSource = "whatsapp" | "checkout"
 export type FulfillmentType = "pickup" | "delivery"
 export type OrderPaymentStatus = "not_required" | "unpaid" | "paid"
@@ -106,6 +118,35 @@ export interface Store {
   lowStockThreshold: number
   notifyOnNewOrder: boolean
   storefrontPaymentsEnabled: boolean
+  customDomain: string | null
+  domainStatus: DomainStatus
+  domainVerifiedAt: string | null
+  domainVerificationToken: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface DeliveryZone {
+  id: string
+  storeId: string
+  name: string
+  areasText: string | null
+  pricingMode: DeliveryZonePricingMode
+  fee: string
+  freeDeliveryMinimum: string | null
+  isActive: boolean
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface DeliveryAgent {
+  id: string
+  storeId: string
+  name: string
+  phone: string
+  whatsapp: string | null
+  isActive: boolean
   createdAt: string
   updatedAt: string
 }
@@ -165,6 +206,9 @@ export interface Order {
   discountAmount: string
   total: string
   fulfillmentType: FulfillmentType
+  deliveryZoneId: string | null
+  deliveryZoneName: string | null
+  deliveryAgentId: string | null
   paymentStatus: OrderPaymentStatus
   trackingToken: string
   trackingUrl?: string
@@ -404,12 +448,14 @@ export interface CreateOrderInput {
   items: OrderItem[]
   source?: OrderSource
   fulfillmentType?: FulfillmentType
+  deliveryZoneId?: string
   discountCode?: string
   payOnline?: boolean
 }
 
 export interface UpdateOrderStatusInput {
-  status: OrderStatus
+  status?: OrderStatus
+  deliveryAgentId?: string | null
 }
 
 export interface UploadResult {
@@ -611,6 +657,10 @@ export interface WithdrawalRequest {
   reviewedBy: string | null
   reviewedAt: string | null
   paidAt: string | null
+  providerRef?: string | null
+  providerStatus?: string | null
+  idempotencyKey?: string | null
+  failureReason?: string | null
   createdAt: string
   updatedAt: string
   userEmail?: string | null

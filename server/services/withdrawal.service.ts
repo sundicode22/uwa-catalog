@@ -5,6 +5,10 @@ import { AppError } from "@/server/elysia/plugins/errors"
 import { paginationMeta } from "@/server/lib/response"
 import { platformSettingsService } from "@/server/services/platform-settings.service"
 import { walletService } from "@/server/services/wallet.service"
+import {
+  disburseMobileMoney,
+  instantPayoutsEnabled,
+} from "@/server/services/payouts/notchpay-disburse.service"
 import type { WithdrawalStatus } from "@/types/domain"
 
 function serializeWithdrawal(row: typeof withdrawalRequests.$inferSelect) {
@@ -22,6 +26,10 @@ function serializeWithdrawal(row: typeof withdrawalRequests.$inferSelect) {
     reviewedBy: row.reviewedBy,
     reviewedAt: row.reviewedAt?.toISOString() ?? null,
     paidAt: row.paidAt?.toISOString() ?? null,
+    providerRef: row.providerRef ?? null,
+    providerStatus: row.providerStatus ?? null,
+    idempotencyKey: row.idempotencyKey ?? null,
+    failureReason: row.failureReason ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   }
@@ -60,25 +68,33 @@ export const withdrawalService = {
       throw new AppError("BAD_REQUEST", "Insufficient wallet balance", 400)
     }
 
-    const [existingPending] = await db
+    const [existingOpen] = await db
       .select()
       .from(withdrawalRequests)
       .where(
         and(
           eq(withdrawalRequests.userId, userId),
-          eq(withdrawalRequests.status, "pending")
+          or(
+            eq(withdrawalRequests.status, "pending"),
+            eq(withdrawalRequests.status, "processing"),
+            eq(withdrawalRequests.status, "approved")
+          )!
         )
       )
 
-    if (existingPending) {
+    if (existingOpen) {
       throw new AppError(
         "BAD_REQUEST",
-        "You already have a pending withdrawal request",
+        "You already have an open withdrawal request",
         400
       )
     }
 
-    return db.transaction(async (tx) => {
+    if (!input.payoutDetails.phone?.trim()) {
+      throw new AppError("BAD_REQUEST", "Mobile Money phone is required", 400)
+    }
+
+    const created = await db.transaction(async (tx) => {
       await walletService.reserveForWithdrawal(account.id, amountMinor, tx)
 
       const [request] = await tx
@@ -90,10 +106,132 @@ export const withdrawalService = {
           currency,
           payoutMethod: input.payoutMethod,
           payoutDetails: input.payoutDetails,
+          status: instantPayoutsEnabled() ? "processing" : "pending",
+          idempotencyKey: crypto.randomUUID(),
         })
         .returning()
 
+      return request
+    })
+
+    if (!instantPayoutsEnabled() || created.payoutMethod !== "mobile_money") {
+      return serializeWithdrawal(created)
+    }
+
+    const result = await disburseMobileMoney({
+      amountMinor: created.amount,
+      currency: created.currency,
+      phone: input.payoutDetails.phone,
+      operator: input.payoutDetails.operator,
+      accountName: input.payoutDetails.accountName,
+      idempotencyKey: created.idempotencyKey ?? created.id,
+      description: `Wallet payout ${created.id}`,
+    })
+
+    if (result.ok) {
+      const paidLike =
+        result.providerStatus === "complete" ||
+        result.providerStatus === "completed" ||
+        result.providerStatus === "success" ||
+        result.providerStatus === "paid"
+
+      if (paidLike) {
+        return withdrawalService.finalizeProviderPaid(
+          created.id,
+          result.providerRef,
+          result.providerStatus
+        )
+      }
+
+      const [updated] = await db
+        .update(withdrawalRequests)
+        .set({
+          status: "processing",
+          providerRef: result.providerRef,
+          providerStatus: result.providerStatus,
+          updatedAt: new Date(),
+        })
+        .where(eq(withdrawalRequests.id, created.id))
+        .returning()
+      return serializeWithdrawal(updated)
+    }
+
+    // Provider unavailable → fall back to manual admin queue (funds stay reserved)
+    const [fallback] = await db
+      .update(withdrawalRequests)
+      .set({
+        status: "pending",
+        providerStatus: result.providerStatus,
+        failureReason: result.failureReason,
+        updatedAt: new Date(),
+      })
+      .where(eq(withdrawalRequests.id, created.id))
+      .returning()
+
+    return serializeWithdrawal(fallback)
+  },
+
+  async finalizeProviderPaid(
+    id: string,
+    providerRef?: string,
+    providerStatus?: string
+  ) {
+    const request = await this.getById(id)
+    if (!request) throw new AppError("NOT_FOUND", "Withdrawal not found", 404)
+    if (request.status === "paid") return serializeWithdrawal(request)
+    if (
+      request.status !== "processing" &&
+      request.status !== "approved" &&
+      request.status !== "pending"
+    ) {
+      throw new AppError("BAD_REQUEST", "Withdrawal cannot be paid", 400)
+    }
+
+    return db.transaction(async (tx) => {
+      await walletService.debitForWithdrawal(
+        request.walletId,
+        request.id,
+        request.amount,
+        request.currency,
+        tx
+      )
+
+      const [updated] = await tx
+        .update(withdrawalRequests)
+        .set({
+          status: "paid",
+          providerRef: providerRef ?? request.providerRef,
+          providerStatus: providerStatus ?? request.providerStatus ?? "paid",
+          paidAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(withdrawalRequests.id, id))
+        .returning()
+
+      return serializeWithdrawal(updated)
+    })
+  },
+
+  async markProviderFailed(id: string, reason: string, providerStatus?: string) {
+    const request = await this.getById(id)
+    if (!request) throw new AppError("NOT_FOUND", "Withdrawal not found", 404)
+    if (request.status === "paid" || request.status === "rejected") {
       return serializeWithdrawal(request)
+    }
+
+    return db.transaction(async (tx) => {
+      await walletService.releaseWithdrawal(request.walletId, request.amount, tx)
+      const [updated] = await tx
+        .update(withdrawalRequests)
+        .set({
+          status: "failed",
+          failureReason: reason,
+          providerStatus: providerStatus ?? "failed",
+          updatedAt: new Date(),
+        })
+        .where(eq(withdrawalRequests.id, id))
+        .returning()
+      return serializeWithdrawal(updated)
     })
   },
 
