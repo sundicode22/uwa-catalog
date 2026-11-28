@@ -81,6 +81,7 @@ export const paymentProviderEnum = pgEnum("payment_provider", [
   "flutterwave",
   "razorpay",
   "mercado_pago",
+  "fapshi",
 ])
 export const walletLedgerTypeEnum = pgEnum("wallet_ledger_type", [
   "order_credit",

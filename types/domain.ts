@@ -17,7 +17,30 @@ export type OrderSource = "whatsapp" | "checkout"
 export type FulfillmentType = "pickup" | "delivery"
 export type OrderPaymentStatus = "not_required" | "unpaid" | "paid"
 export type DiscountType = "percent" | "fixed"
-export type PaymentProvider = "stripe" | "paystack" | "flutterwave" | "razorpay" | "mercado_pago"
+export type PaymentProvider =
+  | "stripe"
+  | "paystack"
+  | "flutterwave"
+  | "razorpay"
+  | "mercado_pago"
+  | "fapshi"
+export type FapshiEnvironment = "sandbox" | "live"
+
+export interface FapshiSetupConfig {
+  id: string
+  storeId: string
+  provider: "fapshi"
+  region: string
+  isEnabled: boolean
+  environment: FapshiEnvironment
+  apiUser: string
+  apiKeyMasked: string | null
+  hasApiKey: boolean
+  hasWebhookSecret: boolean
+  webhookSecretMasked: string | null
+  createdAt: string
+  updatedAt: string
+}
 export type StorefrontTier = "basic" | "premium"
 
 export interface ProductImage {

@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/form"
 import { DiscountCodesCard } from "@/components/dashboard/discount-codes-card"
 import { DomainSettingsCard } from "@/components/dashboard/domain-settings-card"
+import { FapshiSetupCard } from "@/components/dashboard/fapshi-setup-card"
 import { StoreImageUpload } from "@/components/uploads/store-image-upload"
 import { useStore } from "@/hooks/use-store"
 import { useApiMutation } from "@/hooks/use-api"
@@ -453,7 +454,8 @@ export default function SettingsPage() {
                 >
                   wallet
                 </Link>{" "}
-                after the platform fee. You do not need to connect Stripe, NotchPay, or any other provider.
+                after the platform fee. Prefer collecting on your own Fapshi
+                account instead? Connect it in the card below.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -477,6 +479,8 @@ export default function SettingsPage() {
               />
             </CardContent>
           </Card>
+
+          <FapshiSetupCard store={store} />
 
           <Card className="border-0 bg-white shadow-none">
             <CardHeader>

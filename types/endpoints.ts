@@ -30,6 +30,8 @@ import type {
   UpdateProductInput,
   UpdateStoreInput,
   UploadResult,
+  FapshiEnvironment,
+  FapshiSetupConfig,
   PaymentProviderConfig,
   RegisterInput,
   RegisterResult,
@@ -284,6 +286,32 @@ export interface ApiEndpoints {
   "GET /stores/:storeId/payment-providers": {
     params: { storeId: string }
     response: PaymentProviderConfig[]
+  }
+
+  "GET /stores/:storeId/payments/fapshi": {
+    params: { storeId: string }
+    response: FapshiSetupConfig | null
+  }
+  "POST /stores/:storeId/payments/fapshi": {
+    params: { storeId: string }
+    body: {
+      apiUser: string
+      apiKey?: string
+      environment?: FapshiEnvironment
+      webhookSecret?: string | null
+      isEnabled?: boolean
+      verify?: boolean
+    }
+    response: FapshiSetupConfig
+  }
+  "PATCH /stores/:storeId/payments/fapshi/enabled": {
+    params: { storeId: string }
+    body: { isEnabled: boolean }
+    response: FapshiSetupConfig
+  }
+  "DELETE /stores/:storeId/payments/fapshi": {
+    params: { storeId: string }
+    response: { ok: true }
   }
 
   "GET /billing/plans": { response: BillingPlansResponse }
