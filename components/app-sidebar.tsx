@@ -20,7 +20,7 @@ import {
   StarIcon,
   TruckIcon,
 } from "lucide-react"
-import { NavMain } from "@/components/nav-main"
+import { NavMain, type NavGroup } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
 import { StoreSwitcher } from "@/components/dashboard/store-switcher"
 import {
@@ -36,49 +36,33 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const t = useTranslations("nav")
   const isPlatformAdmin = session?.user?.isPlatformAdmin === true
 
-  const groups = [
+  const groups: NavGroup[] = [
     {
       label: t("groupCatalog"),
       items: [
-        {
-          title: t("overview"),
-          url: "/dashboard",
-          icon: <LayoutDashboardIcon />,
-        },
-        {
-          title: t("stores"),
-          url: "/dashboard/stores",
-          icon: <StoreIcon />,
-        },
-        {
-          title: t("products"),
-          url: "/dashboard/products",
-          icon: <PackageIcon />,
-        },
+        { title: t("overview"), url: "/dashboard", icon: LayoutDashboardIcon },
+        { title: t("stores"), url: "/dashboard/stores", icon: StoreIcon },
+        { title: t("products"), url: "/dashboard/products", icon: PackageIcon },
         {
           title: t("categories"),
           url: "/dashboard/categories",
-          icon: <FolderTreeIcon />,
+          icon: FolderTreeIcon,
         },
       ],
     },
     {
       label: t("groupSales"),
       items: [
-        {
-          title: t("orders"),
-          url: "/dashboard/orders",
-          icon: <ShoppingCartIcon />,
-        },
+        { title: t("orders"), url: "/dashboard/orders", icon: ShoppingCartIcon },
         {
           title: t("customers"),
           url: "/dashboard/customers",
-          icon: <UsersIcon />,
+          icon: UsersIcon,
         },
         {
           title: t("transactions"),
           url: "/dashboard/transactions",
-          icon: <ReceiptIcon />,
+          icon: ReceiptIcon,
         },
       ],
     },
@@ -88,54 +72,42 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {
           title: t("deliveryZones"),
           url: "/dashboard/delivery?tab=zones",
-          icon: <MapPinIcon />,
+          icon: MapPinIcon,
         },
         {
           title: t("deliveryAgents"),
           url: "/dashboard/delivery?tab=agents",
-          icon: <TruckIcon />,
+          icon: TruckIcon,
         },
-        {
-          title: t("reviews"),
-          url: "/dashboard/reviews",
-          icon: <StarIcon />,
-        },
+        { title: t("reviews"), url: "/dashboard/reviews", icon: StarIcon },
       ],
     },
     {
       label: t("groupMoney"),
       items: [
-        {
-          title: t("wallet"),
-          url: "/dashboard/wallet",
-          icon: <WalletIcon />,
-        },
+        { title: t("wallet"), url: "/dashboard/wallet", icon: WalletIcon },
         {
           title: t("billing"),
           url: "/dashboard/billing",
-          icon: <CreditCardIcon />,
+          icon: CreditCardIcon,
         },
       ],
     },
     {
       label: t("groupStore"),
       items: [
-        {
-          title: t("share"),
-          url: "/dashboard/share",
-          icon: <QrCodeIcon />,
-        },
+        { title: t("share"), url: "/dashboard/share", icon: QrCodeIcon },
         {
           title: t("settings"),
           url: "/dashboard/settings",
-          icon: <SettingsIcon />,
+          icon: SettingsIcon,
         },
         ...(isPlatformAdmin
           ? [
               {
                 title: "System admin",
                 url: "/admin",
-                icon: <ShieldIcon />,
+                icon: ShieldIcon,
               },
             ]
           : []),

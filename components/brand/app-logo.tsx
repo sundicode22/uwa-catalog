@@ -1,6 +1,7 @@
 "use client"
 
 import { Link } from "@/i18n/navigation"
+import { AppMark } from "@/components/brand/app-mark"
 import { getSiteName } from "@/lib/seo/site"
 import { cn } from "@/lib/utils"
 
@@ -10,11 +11,18 @@ const sizeClasses = {
   lg: "text-3xl",
 } as const
 
+const markSizes = {
+  sm: "sm",
+  md: "md",
+  lg: "lg",
+} as const
+
 interface AppLogoProps {
   className?: string
   size?: keyof typeof sizeClasses
   asLink?: boolean
   href?: "/" | "/dashboard"
+  showMark?: boolean
 }
 
 export function AppLogo({
@@ -22,18 +30,20 @@ export function AppLogo({
   size = "md",
   asLink = true,
   href = "/",
+  showMark = true,
 }: AppLogoProps) {
   const name = getSiteName()
 
   const mark = (
     <span
       className={cn(
-        "font-logo font-bold lowercase tracking-tight text-foreground",
+        "inline-flex items-center gap-2 font-logo font-bold lowercase tracking-tight text-foreground",
         sizeClasses[size],
         className
       )}
     >
-      {name}
+      {showMark ? <AppMark size={markSizes[size]} letter={name} /> : null}
+      <span>{name}</span>
     </span>
   )
 

@@ -1,7 +1,11 @@
 "use client"
 
+import * as React from "react"
+import type { LucideIcon } from "lucide-react"
+import { ChevronRightIcon } from "lucide-react"
 import { Link, usePathname } from "@/i18n/navigation"
 import { pathMatches } from "@/lib/i18n/pathname"
+import { NavIcon } from "@/components/nav-icon"
 import {
   Collapsible,
   CollapsibleContent,
@@ -17,12 +21,11 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
-import { ChevronRightIcon } from "lucide-react"
 
 export type NavItem = {
   title: string
   url: string
-  icon?: React.ReactNode
+  icon?: LucideIcon | React.ReactNode
   isActive?: boolean
   items?: {
     title: string
@@ -33,6 +36,12 @@ export type NavItem = {
 export type NavGroup = {
   label: string
   items: NavItem[]
+}
+
+function renderIcon(icon: NavItem["icon"], active: boolean) {
+  if (!icon) return null
+  if (React.isValidElement(icon)) return icon
+  return <NavIcon icon={icon as LucideIcon} active={active} />
 }
 
 export function NavMain({
@@ -76,7 +85,7 @@ export function NavMain({
                       tooltip={item.title}
                     >
                       <Link href={item.url}>
-                        {item.icon}
+                        {renderIcon(item.icon, isActive)}
                         <span>{item.title}</span>
                       </Link>
                     </SidebarMenuButton>
@@ -94,7 +103,7 @@ export function NavMain({
                   <SidebarMenuItem>
                     <CollapsibleTrigger asChild>
                       <SidebarMenuButton tooltip={item.title}>
-                        {item.icon}
+                        {renderIcon(item.icon, isActive)}
                         <span>{item.title}</span>
                         <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
                       </SidebarMenuButton>

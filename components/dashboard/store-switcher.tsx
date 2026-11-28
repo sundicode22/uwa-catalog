@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { toast } from "sonner"
-import { StoreIcon, PlusIcon, ChevronsUpDownIcon } from "lucide-react"
+import { PlusIcon, ChevronsUpDownIcon } from "lucide-react"
+import { AppMark } from "@/components/brand/app-mark"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,8 +46,8 @@ export function StoreSwitcher() {
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton size="lg" onClick={() => setCreateOpen(true)}>
-            <div className="flex aspect-square size-8 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground">
-              <PlusIcon className="size-4" />
+            <div className="flex aspect-square size-8 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+              <PlusIcon className="size-4" strokeWidth={1.75} />
             </div>
             <span className="font-medium">Create store</span>
           </SidebarMenuButton>
@@ -73,9 +74,10 @@ export function StoreSwitcher() {
                 size="lg"
                 className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
               >
-                <div className="flex aspect-square size-8 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground">
-                  <StoreIcon className="size-4" />
-                </div>
+                <AppMark
+                  letter={store?.name}
+                  className="bg-sidebar-primary text-sidebar-primary-foreground"
+                />
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{store?.name}</span>
                   <span className="truncate text-xs text-muted-foreground">
@@ -105,7 +107,7 @@ export function StoreSwitcher() {
                   }}
                   className="gap-2 p-2"
                 >
-                  <StoreIcon className="size-4 shrink-0" />
+                  <AppMark letter={s.name} size="sm" />
                   <span className="truncate">{s.name}</span>
                   {s.id === store?.id && (
                     <span className="ml-auto text-xs text-muted-foreground">Active</span>
