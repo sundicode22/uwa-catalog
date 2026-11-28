@@ -16,6 +16,7 @@ import {
   isProductLocked,
 } from "@/server/services/catalog-access.service"
 import { productOptionsService } from "@/server/services/product-options.service"
+import { reviewService } from "@/server/services/review.service"
 import { db, products } from "@/lib/db"
 import { eq, and } from "drizzle-orm"
 import type { Product } from "@/types/domain"
@@ -95,6 +96,8 @@ export async function generateMetadata({
     currency,
     images: data.product.images ?? [],
     isPublished: data.store.isPublished,
+    customDomain:
+      data.store.domainStatus === "active" ? data.store.customDomain : null,
   })
 }
 
@@ -126,6 +129,9 @@ export default async function ProductDetailPage({
     data.store.storefrontTier === "premium" &&
     data.access.canUsePremiumStorefront
   const currency = resolveStoreCurrency(data.store)
+  const reviewAggregate = await reviewService.getProductAggregate(
+    data.product.id
+  )
 
   return (
     <>
@@ -142,6 +148,13 @@ export default async function ProductDetailPage({
             storeName: data.store.name,
             storeSlug: data.store.slug,
             categoryName: data.category?.name,
+            inventory: data.product.inventory,
+            customDomain:
+              data.store.domainStatus === "active"
+                ? data.store.customDomain
+                : null,
+            ratingAverage: reviewAggregate.average,
+            ratingCount: reviewAggregate.count,
           })}
         />
       ) : null}

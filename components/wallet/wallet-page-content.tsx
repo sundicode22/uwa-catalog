@@ -126,7 +126,9 @@ export function WalletPageContent() {
             <div>
               <CardTitle>{t("availableBalance")}</CardTitle>
               <CardDescription>
-                {t("feeNotice", { percent: summary?.platformFeePercent ?? 0 })}
+                {t("feeNotice", { percent: summary?.platformFeePercent ?? 0 })}{" "}
+                Withdrawals to Mobile Money can process instantly when enabled;
+                otherwise they stay pending for admin review.
               </CardDescription>
             </div>
             <Button
@@ -134,7 +136,7 @@ export function WalletPageContent() {
               onClick={() => setWithdrawOpen(true)}
             >
               <ArrowUpRightIcon className="size-4" />
-              {t("requestWithdrawal")}
+              Instant payout
             </Button>
           </div>
         </CardHeader>

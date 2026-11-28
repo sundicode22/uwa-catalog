@@ -7,6 +7,7 @@ import type { OrderSource, OrderStatus, TransactionListQuery } from "@/types/dom
 function transactionStatusForOrder(status: OrderStatus) {
   switch (status) {
     case "confirmed":
+    case "out_for_delivery":
     case "fulfilled":
       return "completed" as const
     case "cancelled":

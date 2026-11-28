@@ -2,18 +2,36 @@
 
 import { Link } from "@/i18n/navigation"
 import { useSearchParams } from "next/navigation"
-import { CheckCircle2Icon, ClockIcon, PackageCheckIcon, XCircleIcon } from "lucide-react"
+import {
+  CheckCircle2Icon,
+  ClockIcon,
+  PackageCheckIcon,
+  TruckIcon,
+  XCircleIcon,
+} from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatMoney } from "@/lib/format"
 import { whatsAppUrl } from "@/lib/whatsapp"
-import type { Order, StoreWithCategories } from "@/types/domain"
+import type { Order, OrderStatus, StoreWithCategories } from "@/types/domain"
 
-const statusMeta = {
-  pending: { label: "Pending", icon: ClockIcon, variant: "secondary" as const },
-  confirmed: { label: "Confirmed", icon: CheckCircle2Icon, variant: "default" as const },
-  fulfilled: { label: "Fulfilled", icon: PackageCheckIcon, variant: "default" as const },
-  cancelled: { label: "Cancelled", icon: XCircleIcon, variant: "destructive" as const },
+const statusMeta: Record<
+  OrderStatus,
+  {
+    label: string
+    icon: typeof ClockIcon
+    variant: "secondary" | "default" | "destructive" | "outline"
+  }
+> = {
+  pending: { label: "Pending", icon: ClockIcon, variant: "secondary" },
+  confirmed: { label: "Confirmed", icon: CheckCircle2Icon, variant: "default" },
+  out_for_delivery: {
+    label: "Out for delivery",
+    icon: TruckIcon,
+    variant: "default",
+  },
+  fulfilled: { label: "Fulfilled", icon: PackageCheckIcon, variant: "default" },
+  cancelled: { label: "Cancelled", icon: XCircleIcon, variant: "destructive" },
 }
 
 export function OrderTrackingClient({
@@ -67,6 +85,23 @@ export function OrderTrackingClient({
             <span className="text-muted-foreground">Fulfillment:</span>{" "}
             {order.fulfillmentType === "delivery" ? "Delivery" : "Pickup"}
           </p>
+          {order.carrierTrackingNumber ? (
+            <p>
+              <span className="text-muted-foreground">Carrier tracking:</span>{" "}
+              {order.carrierTrackingUrl ? (
+                <a
+                  href={order.carrierTrackingUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-primary underline-offset-2 hover:underline"
+                >
+                  {order.carrierTrackingNumber}
+                </a>
+              ) : (
+                <span className="font-medium">{order.carrierTrackingNumber}</span>
+              )}
+            </p>
+          ) : null}
         </div>
 
         <div className="space-y-2 border-t border-border pt-4">
@@ -107,6 +142,23 @@ export function OrderTrackingClient({
           </div>
         </div>
       </div>
+
+      {order.status === "fulfilled" ? (
+        <div className="rounded-xl border border-border bg-muted/40 px-4 py-4 text-center">
+          <p className="text-sm font-medium">How was your order?</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Leave a verified review for products you bought — it helps this
+            merchant and other shoppers.
+          </p>
+          <Button asChild className="mt-3" variant="default">
+            <Link
+              href={`/c/${store.slug}/orders/${order.trackingToken}/review`}
+            >
+              Rate your products
+            </Link>
+          </Button>
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Button asChild variant="outline">

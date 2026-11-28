@@ -6,6 +6,10 @@ import type { OrderItem, ProductOptionCounts } from "@/types/domain"
 export function serializeStore(store: typeof stores.$inferSelect) {
   return {
     ...store,
+    customDomain: store.customDomain ?? null,
+    domainStatus: store.domainStatus ?? "none",
+    domainVerifiedAt: store.domainVerifiedAt?.toISOString() ?? null,
+    domainVerificationToken: store.domainVerificationToken ?? null,
     createdAt: store.createdAt.toISOString(),
     updatedAt: store.updatedAt.toISOString(),
   }
@@ -76,6 +80,11 @@ export function serializeOrder(
     discountAmount: order.discountAmount ?? "0",
     total: order.total,
     fulfillmentType: order.fulfillmentType ?? "pickup",
+    deliveryZoneId: order.deliveryZoneId ?? null,
+    deliveryZoneName: order.deliveryZoneName ?? null,
+    deliveryAgentId: order.deliveryAgentId ?? null,
+    carrierTrackingNumber: order.carrierTrackingNumber ?? null,
+    carrierTrackingUrl: order.carrierTrackingUrl ?? null,
     paymentStatus: order.paymentStatus ?? "not_required",
     trackingToken,
     trackingUrl:

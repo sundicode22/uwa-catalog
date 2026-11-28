@@ -50,15 +50,44 @@ export function buildStoreJsonLd({
   description,
   coverImageUrl,
   logoUrl,
+  customDomain,
+  deliveryEnabled,
+  pickupEnabled,
+  currency,
 }: {
   storeName: string
   storeSlug: string
   description?: string | null
   coverImageUrl?: string | null
   logoUrl?: string | null
+  customDomain?: string | null
+  deliveryEnabled?: boolean
+  pickupEnabled?: boolean
+  currency?: string | null
 }) {
-  const url = absoluteUrl(getStorePath(storeSlug))
+  const customOrigin = customDomain
+    ? `https://${customDomain.replace(/^https?:\/\//, "")}`
+    : null
+  const url = customOrigin ?? absoluteUrl(getStorePath(storeSlug))
   const image = coverImageUrl ?? logoUrl ?? undefined
+  const offerCatalog: Array<Record<string, unknown>> = []
+  if (pickupEnabled !== false) {
+    offerCatalog.push({
+      "@type": "Offer",
+      name: "Store pickup",
+      availability: "https://schema.org/InStoreOnly",
+    })
+  }
+  if (deliveryEnabled) {
+    offerCatalog.push({
+      "@type": "Offer",
+      name: "Local delivery",
+      availability: "https://schema.org/OnlineOnly",
+      ...(currency
+        ? { priceCurrency: currency, shippingDetails: { "@type": "OfferShippingDetails" } }
+        : {}),
+    })
+  }
 
   return {
     "@context": "https://schema.org",
@@ -79,6 +108,11 @@ export function buildStoreJsonLd({
         description: description ?? undefined,
         ...(image ? { image } : {}),
         ...(logoUrl ? { logo: logoUrl } : {}),
+        ...(offerCatalog.length
+          ? {
+              makesOffer: offerCatalog,
+            }
+          : {}),
       },
     ],
   }
@@ -95,6 +129,10 @@ export function buildProductJsonLd({
   storeName,
   storeSlug,
   categoryName,
+  inventory,
+  customDomain,
+  ratingAverage,
+  ratingCount,
 }: {
   productId: string
   productName: string
@@ -106,9 +144,24 @@ export function buildProductJsonLd({
   storeName: string
   storeSlug: string
   categoryName?: string | null
+  inventory?: number | null
+  customDomain?: string | null
+  ratingAverage?: number
+  ratingCount?: number
 }) {
-  const url = absoluteUrl(getProductPath(storeSlug, productSlug))
-  const storeUrl = absoluteUrl(getStorePath(storeSlug))
+  const customOrigin = customDomain
+    ? `https://${customDomain.replace(/^https?:\/\//, "")}`
+    : null
+  const url = customOrigin
+    ? `${customOrigin}/products/${productSlug}`
+    : absoluteUrl(getProductPath(storeSlug, productSlug))
+  const storeUrl = customOrigin
+    ? `${customOrigin}/`
+    : absoluteUrl(getStorePath(storeSlug))
+  const availability =
+    inventory !== null && inventory !== undefined && inventory <= 0
+      ? "https://schema.org/OutOfStock"
+      : "https://schema.org/InStock"
 
   return {
     "@context": "https://schema.org",
@@ -142,12 +195,23 @@ export function buildProductJsonLd({
           "@type": "Brand",
           name: storeName,
         },
+        ...(ratingCount && ratingCount > 0
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: ratingAverage ?? 0,
+                reviewCount: ratingCount,
+                bestRating: 5,
+                worstRating: 1,
+              },
+            }
+          : {}),
         offers: {
           "@type": "Offer",
           url,
           priceCurrency: currency,
           price,
-          availability: "https://schema.org/InStock",
+          availability,
           seller: {
             "@type": "Organization",
             name: storeName,

@@ -2,12 +2,13 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import { MessageCircleIcon } from "lucide-react"
+import { MessageCircleIcon, Share2Icon } from "lucide-react"
 import { BackLink } from "@/components/ui/back-link"
 import { Button } from "@/components/ui/button"
 import { ProductOptionsModal } from "@/components/catalog/product-options-modal"
 import { StorefrontFooter } from "@/components/catalog/storefront-footer"
 import { StorefrontHeader } from "@/components/catalog/storefront-header"
+import { ProductReviewsSection } from "@/components/reviews/product-reviews-section"
 import { useCart } from "@/components/catalog/cart-context"
 import { productHasOptions } from "@/lib/product-options"
 import { resolveStoreCurrency } from "@/lib/currency"
@@ -16,6 +17,7 @@ import { formatInventoryLabel, formatStockRemaining, isInStock } from "@/lib/inv
 import { getCatalogOrigin, openWhatsAppChat, whatsAppUrl } from "@/lib/whatsapp"
 import { getSiteUrl } from "@/lib/seo/site"
 import { getProductPath } from "@/lib/seo/paths"
+import { getProductShareUrl, shareProductLink } from "@/lib/store-url"
 import type { Category, Product, StoreWithCategories } from "@/types/domain"
 
 interface ProductPageClientProps {
@@ -148,7 +150,22 @@ export function ProductPageClient({
               {stockLabel}
             </p>
           ) : null}
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button
+              size="lg"
+              variant="outline"
+              className="gap-2"
+              onClick={() =>
+                shareProductLink({
+                  productName: product.name,
+                  priceLabel: formatMoney(product.price, currency),
+                  url: getProductShareUrl(store, product.slug),
+                })
+              }
+            >
+              <Share2Icon className="size-4" />
+              Share
+            </Button>
             <Button
               size="lg"
               className={
@@ -175,6 +192,7 @@ export function ProductPageClient({
             ) : null}
           </div>
         </div>
+        <ProductReviewsSection productId={product.id} />
       </main>
 
       {premium ? <StorefrontFooter store={store} /> : null}

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { absoluteUrl, getSiteName } from "./site"
 import { getProductPath, getStorePath } from "./paths"
 import { buildProductDescription, buildStoreDescription } from "./text"
+import { toOgImageUrl } from "./og-image"
 
 type ProductImage = { url: string; publicId: string }
 
@@ -23,7 +24,12 @@ function buildRobots(indexable: boolean): Metadata["robots"] {
 }
 
 function buildOpenGraphImage(url: string, alt: string) {
-  return [{ url, width: 1200, height: 630, alt }]
+  return [{ url: toOgImageUrl(url), width: 1200, height: 630, alt }]
+}
+
+function storefrontOrigin(customDomain?: string | null) {
+  if (customDomain) return `https://${customDomain.replace(/^https?:\/\//, "")}`
+  return null
 }
 
 export function buildPrivateMetadata(title: string): Metadata {
@@ -40,6 +46,9 @@ export function buildStoreMetadata({
   coverImageUrl,
   logoUrl,
   isPublished,
+  customDomain,
+  deliveryEnabled,
+  pickupEnabled,
 }: {
   storeName: string
   storeSlug: string
@@ -47,11 +56,30 @@ export function buildStoreMetadata({
   coverImageUrl?: string | null
   logoUrl?: string | null
   isPublished: boolean
+  customDomain?: string | null
+  deliveryEnabled?: boolean
+  pickupEnabled?: boolean
 }): Metadata {
   const title = `${storeName} | Online Catalog`
-  const metaDescription = buildStoreDescription(storeName, description)
-  const canonical = absoluteUrl(getStorePath(storeSlug))
+  const metaDescription = buildStoreDescription(storeName, description, {
+    deliveryEnabled,
+    pickupEnabled,
+  })
+  const customOrigin = storefrontOrigin(customDomain)
+  const canonical = customOrigin
+    ? `${customOrigin}/`
+    : absoluteUrl(getStorePath(storeSlug))
   const image = coverImageUrl ?? logoUrl ?? undefined
+  const keywords = [
+    storeName,
+    "online catalog",
+    "product catalog",
+    "online storefront",
+    "shop online",
+    "WhatsApp orders",
+  ]
+  if (deliveryEnabled) keywords.push("delivery", "order delivery")
+  if (pickupEnabled !== false) keywords.push("pickup")
 
   return {
     title: { absolute: title },
@@ -70,16 +98,9 @@ export function buildStoreMetadata({
       card: image ? "summary_large_image" : "summary",
       title: storeName,
       description: metaDescription,
-      ...(image ? { images: [image] } : {}),
+      ...(image ? { images: [toOgImageUrl(image)] } : {}),
     },
-    keywords: [
-      storeName,
-      "online catalog",
-      "product catalog",
-      "online storefront",
-      "shop online",
-      "WhatsApp orders",
-    ],
+    keywords,
   }
 }
 
@@ -93,6 +114,7 @@ export function buildProductMetadata({
   currency,
   images,
   isPublished,
+  customDomain,
 }: {
   productName: string
   productSlug: string
@@ -103,10 +125,15 @@ export function buildProductMetadata({
   currency: string
   images: ProductImage[]
   isPublished: boolean
+  customDomain?: string | null
 }): Metadata {
-  const title = `${productName} | ${storeName}`
+  const title = `${productName} · ${price} ${currency} | ${storeName}`
   const metaDescription = buildProductDescription(productName, storeName, description)
-  const canonical = absoluteUrl(getProductPath(storeSlug, productSlug))
+  const customOrigin = storefrontOrigin(customDomain)
+  const productPath = getProductPath(storeSlug, productSlug)
+  const canonical = customOrigin
+    ? `${customOrigin}/products/${productSlug}`
+    : absoluteUrl(productPath)
   const primaryImage = images[0]?.url
 
   return {
@@ -118,7 +145,7 @@ export function buildProductMetadata({
       type: "website",
       url: canonical,
       siteName: storeName,
-      title: productName,
+      title: `${productName} · ${price} ${currency}`,
       description: metaDescription,
       ...(primaryImage
         ? { images: buildOpenGraphImage(primaryImage, productName) }
@@ -126,14 +153,16 @@ export function buildProductMetadata({
     },
     twitter: {
       card: primaryImage ? "summary_large_image" : "summary",
-      title: productName,
+      title: `${productName} · ${price} ${currency}`,
       description: metaDescription,
-      ...(primaryImage ? { images: [primaryImage] } : {}),
+      ...(primaryImage ? { images: [toOgImageUrl(primaryImage)] } : {}),
     },
     keywords: [productName, storeName, currency, price, "buy online"],
     other: {
       "product:price:amount": price,
       "product:price:currency": currency,
+      "og:price:amount": price,
+      "og:price:currency": currency,
     },
   }
 }

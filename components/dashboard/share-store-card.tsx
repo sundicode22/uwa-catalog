@@ -32,7 +32,7 @@ async function downloadQrCode(store: Store, storeUrl: string) {
 }
 
 export function ShareStoreCard({ store }: { store: Store }) {
-  const storeUrl = getStoreUrl(store.slug)
+  const storeUrl = getStoreUrl(store.slug, undefined, store)
   const qrPreviewUrl = getQrImageUrl(storeUrl, 220)
 
   return (

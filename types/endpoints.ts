@@ -2,7 +2,13 @@ import type {
   CreateCategoryInput,
   CreateOrderInput,
   CreateDiscountCodeInput,
+  DeliveryAgent,
+  DeliveryZone,
+  DeliveryZonePricingMode,
   DiscountCode,
+  ProductReview,
+  ReviewAggregate,
+  ReviewStatus,
   CreateProductInput,
   CreateStoreInput,
   CreateStoreCustomerInput,
@@ -27,6 +33,8 @@ import type {
   UpdateProductInput,
   UpdateStoreInput,
   UploadResult,
+  FapshiEnvironment,
+  FapshiSetupConfig,
   PaymentProviderConfig,
   RegisterInput,
   RegisterResult,
@@ -150,6 +158,162 @@ export interface ApiEndpoints {
     response: Order
   }
 
+  "GET /stores/:storeId/delivery-zones": {
+    params: { storeId: string }
+    response: DeliveryZone[]
+  }
+  "GET /stores/:storeId/delivery-zones/public": {
+    params: { storeId: string }
+    response: DeliveryZone[]
+  }
+  "POST /delivery-zones": {
+    body: {
+      storeId: string
+      name: string
+      areasText?: string | null
+      pricingMode?: DeliveryZonePricingMode
+      fee: string
+      freeDeliveryMinimum?: string | null
+      mapLat?: string | null
+      mapLng?: string | null
+      mapRadiusKm?: string | null
+      isActive?: boolean
+      sortOrder?: number
+    }
+    response: DeliveryZone
+  }
+  "PATCH /delivery-zones/:zoneId": {
+    params: { zoneId: string }
+    body: {
+      name?: string
+      areasText?: string | null
+      pricingMode?: DeliveryZonePricingMode
+      fee?: string
+      freeDeliveryMinimum?: string | null
+      mapLat?: string | null
+      mapLng?: string | null
+      mapRadiusKm?: string | null
+      isActive?: boolean
+      sortOrder?: number
+    }
+    response: DeliveryZone
+  }
+  "DELETE /delivery-zones/:zoneId": {
+    params: { zoneId: string }
+    response: { ok: true }
+  }
+  "GET /stores/:storeId/delivery-agents": {
+    params: { storeId: string }
+    response: DeliveryAgent[]
+  }
+  "POST /delivery-agents": {
+    body: {
+      storeId: string
+      name: string
+      phone: string
+      whatsapp?: string | null
+      partnerType?: "in_house_driver" | "external_carrier"
+      carrierCode?: string | null
+      carrierOtherName?: string | null
+      notes?: string | null
+      isActive?: boolean
+    }
+    response: DeliveryAgent
+  }
+  "PATCH /delivery-agents/:agentId": {
+    params: { agentId: string }
+    body: {
+      name?: string
+      phone?: string
+      whatsapp?: string | null
+      partnerType?: "in_house_driver" | "external_carrier"
+      carrierCode?: string | null
+      carrierOtherName?: string | null
+      notes?: string | null
+      isActive?: boolean
+    }
+    response: DeliveryAgent
+  }
+  "DELETE /delivery-agents/:agentId": {
+    params: { agentId: string }
+    response: { ok: true }
+  }
+
+  "POST /stores/:storeId/domain": {
+    params: { storeId: string }
+    body: { domain: string }
+    response: {
+      store: Store
+      dns: {
+        cnameHost: string
+        cnameTarget: string
+        txtHost: string
+        txtValue: string
+      }
+    }
+  }
+  "POST /stores/:storeId/domain/verify": {
+    params: { storeId: string }
+    response: {
+      store: Store
+      verified: boolean
+      error: string | null
+      dns: {
+        cnameHost: string
+        cnameTarget: string
+        txtHost: string
+        txtValue: string
+      }
+    }
+  }
+  "DELETE /stores/:storeId/domain": {
+    params: { storeId: string }
+    response: Store
+  }
+
+  "GET /products/:productId/reviews": {
+    params: { productId: string }
+    response: { reviews: ProductReview[]; aggregate: ReviewAggregate }
+  }
+  "GET /stores/:storeId/reviews/aggregate": {
+    params: { storeId: string }
+    response: ReviewAggregate
+  }
+  "GET /stores/:storeId/reviews": {
+    params: { storeId: string }
+    response: ProductReview[]
+  }
+  "GET /c/:storeSlug/orders/:token/reviewable": {
+    params: { storeSlug: string; token: string }
+    response: {
+      orderId: string
+      customerName?: string
+      items: Array<{
+        productId: string
+        name: string
+        slug: string
+        alreadyReviewed: boolean
+      }>
+    }
+  }
+  "POST /c/:storeSlug/orders/:token/reviews": {
+    params: { storeSlug: string; token: string }
+    body: {
+      productId: string
+      rating: number
+      title?: string | null
+      body: string
+      authorName?: string | null
+      authorEmail?: string | null
+    }
+    response: ProductReview
+  }
+  "PATCH /reviews/:reviewId": {
+    params: { reviewId: string }
+    body: { status: ReviewStatus }
+    response: ProductReview
+  }
+
   "GET /stores/:storeId/customers": {
     params: { storeId: string }
     query?: CustomerListQuery
@@ -182,6 +346,32 @@ export interface ApiEndpoints {
   "GET /stores/:storeId/payment-providers": {
     params: { storeId: string }
     response: PaymentProviderConfig[]
+  }
+
+  "GET /stores/:storeId/payments/fapshi": {
+    params: { storeId: string }
+    response: FapshiSetupConfig | null
+  }
+  "POST /stores/:storeId/payments/fapshi": {
+    params: { storeId: string }
+    body: {
+      apiUser: string
+      apiKey?: string
+      environment?: FapshiEnvironment
+      webhookSecret?: string | null
+      isEnabled?: boolean
+      verify?: boolean
+    }
+    response: FapshiSetupConfig
+  }
+  "PATCH /stores/:storeId/payments/fapshi/enabled": {
+    params: { storeId: string }
+    body: { isEnabled: boolean }
+    response: FapshiSetupConfig
+  }
+  "DELETE /stores/:storeId/payments/fapshi": {
+    params: { storeId: string }
+    response: { ok: true }
   }
 
   "GET /billing/plans": { response: BillingPlansResponse }

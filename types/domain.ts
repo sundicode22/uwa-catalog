@@ -1,11 +1,48 @@
 export type OrderMode = "whatsapp" | "managed"
 export type CatalogLayout = "grid-2" | "grid-3" | "grid-4" | "list" | "masonry"
-export type OrderStatus = "pending" | "confirmed" | "fulfilled" | "cancelled"
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "out_for_delivery"
+  | "fulfilled"
+  | "cancelled"
+export type DeliveryZonePricingMode = "fixed" | "free_above_minimum"
+export type DeliveryPartnerType = "in_house_driver" | "external_carrier"
+export type ReviewStatus = "published" | "hidden" | "flagged"
+export type DomainStatus =
+  | "none"
+  | "pending_dns"
+  | "verifying"
+  | "active"
+  | "error"
 export type OrderSource = "whatsapp" | "checkout"
 export type FulfillmentType = "pickup" | "delivery"
 export type OrderPaymentStatus = "not_required" | "unpaid" | "paid"
 export type DiscountType = "percent" | "fixed"
-export type PaymentProvider = "stripe" | "paystack" | "flutterwave" | "razorpay" | "mercado_pago"
+export type PaymentProvider =
+  | "stripe"
+  | "paystack"
+  | "flutterwave"
+  | "razorpay"
+  | "mercado_pago"
+  | "fapshi"
+export type FapshiEnvironment = "sandbox" | "live"
+
+export interface FapshiSetupConfig {
+  id: string
+  storeId: string
+  provider: "fapshi"
+  region: string
+  isEnabled: boolean
+  environment: FapshiEnvironment
+  apiUser: string
+  apiKeyMasked: string | null
+  hasApiKey: boolean
+  hasWebhookSecret: boolean
+  webhookSecretMasked: string | null
+  createdAt: string
+  updatedAt: string
+}
 export type StorefrontTier = "basic" | "premium"
 
 export interface ProductImage {
@@ -106,6 +143,42 @@ export interface Store {
   lowStockThreshold: number
   notifyOnNewOrder: boolean
   storefrontPaymentsEnabled: boolean
+  customDomain: string | null
+  domainStatus: DomainStatus
+  domainVerifiedAt: string | null
+  domainVerificationToken: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface DeliveryZone {
+  id: string
+  storeId: string
+  name: string
+  areasText: string | null
+  pricingMode: DeliveryZonePricingMode
+  fee: string
+  freeDeliveryMinimum: string | null
+  mapLat: string | null
+  mapLng: string | null
+  mapRadiusKm: string
+  isActive: boolean
+  sortOrder: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface DeliveryAgent {
+  id: string
+  storeId: string
+  name: string
+  phone: string
+  whatsapp: string | null
+  partnerType: DeliveryPartnerType
+  carrierCode: string | null
+  carrierOtherName: string | null
+  notes: string | null
+  isActive: boolean
   createdAt: string
   updatedAt: string
 }
@@ -165,6 +238,11 @@ export interface Order {
   discountAmount: string
   total: string
   fulfillmentType: FulfillmentType
+  deliveryZoneId: string | null
+  deliveryZoneName: string | null
+  deliveryAgentId: string | null
+  carrierTrackingNumber: string | null
+  carrierTrackingUrl: string | null
   paymentStatus: OrderPaymentStatus
   trackingToken: string
   trackingUrl?: string
@@ -174,6 +252,26 @@ export interface Order {
   merchantWhatsAppUrl?: string | null
   createdAt: string
   updatedAt: string
+}
+
+export interface ProductReview {
+  id: string
+  storeId: string
+  productId: string
+  orderId: string
+  rating: number
+  title: string | null
+  body: string
+  authorName: string
+  status: ReviewStatus
+  createdAt: string
+  updatedAt: string
+  productName?: string
+}
+
+export interface ReviewAggregate {
+  average: number
+  count: number
 }
 
 export interface DiscountCode {
@@ -404,12 +502,16 @@ export interface CreateOrderInput {
   items: OrderItem[]
   source?: OrderSource
   fulfillmentType?: FulfillmentType
+  deliveryZoneId?: string
   discountCode?: string
   payOnline?: boolean
 }
 
 export interface UpdateOrderStatusInput {
-  status: OrderStatus
+  status?: OrderStatus
+  deliveryAgentId?: string | null
+  carrierTrackingNumber?: string | null
+  carrierTrackingUrl?: string | null
 }
 
 export interface UploadResult {
@@ -611,6 +713,10 @@ export interface WithdrawalRequest {
   reviewedBy: string | null
   reviewedAt: string | null
   paidAt: string | null
+  providerRef?: string | null
+  providerStatus?: string | null
+  idempotencyKey?: string | null
+  failureReason?: string | null
   createdAt: string
   updatedAt: string
   userEmail?: string | null

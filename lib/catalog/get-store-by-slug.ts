@@ -16,6 +16,10 @@ export async function getStoreBySlug(
 
   return {
     ...store,
+    customDomain: store.customDomain ?? null,
+    domainStatus: store.domainStatus ?? "none",
+    domainVerifiedAt: store.domainVerifiedAt?.toISOString() ?? null,
+    domainVerificationToken: store.domainVerificationToken ?? null,
     createdAt: store.createdAt.toISOString(),
     updatedAt: store.updatedAt.toISOString(),
     categories: cats.map((c) => ({

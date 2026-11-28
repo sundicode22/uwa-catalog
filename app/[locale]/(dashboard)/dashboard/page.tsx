@@ -3,16 +3,13 @@
 import dynamic from "next/dynamic"
 import {
   BanknoteIcon,
-  CheckCircle2Icon,
   ClipboardListIcon,
-  ClockIcon,
-  PackageCheckIcon,
   PackageIcon,
   WalletIcon,
-  XCircleIcon,
 } from "lucide-react"
 import { StatCard } from "@/components/dashboard/stat-card"
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome"
+import { AttentionStrip } from "@/components/dashboard/attention-strip"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useStore, useStoreStats } from "@/hooks/use-store"
 import { useWalletSummary } from "@/hooks/use-wallet"
@@ -20,21 +17,10 @@ import { formatMoney } from "@/lib/format"
 import { resolveStoreCurrency } from "@/lib/currency"
 import { Link } from "@/i18n/navigation"
 
-const OrdersTrendChart = dynamic(
+const OrdersRevenueChart = dynamic(
   () =>
-    import("@/components/dashboard/orders-trend-chart").then((module) => ({
-      default: module.OrdersTrendChart,
-    })),
-  {
-    ssr: false,
-    loading: () => <Skeleton className="h-[320px] w-full rounded-xl" />,
-  }
-)
-
-const RevenueChart = dynamic(
-  () =>
-    import("@/components/dashboard/revenue-chart").then((module) => ({
-      default: module.RevenueChart,
+    import("@/components/dashboard/orders-revenue-chart").then((module) => ({
+      default: module.OrdersRevenueChart,
     })),
   {
     ssr: false,
@@ -69,22 +55,27 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-lg font-semibold">Dashboard</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          {store?.name ? (
+            <p className="text-sm text-muted-foreground">{store.name}</p>
+          ) : null}
+          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+        </div>
         <Link
           href="/dashboard/wallet"
-          className="inline-flex items-center gap-2 rounded-lg border-0 bg-white px-3 py-2 text-sm font-medium text-foreground shadow-none transition-colors hover:bg-[#F7F8FA]"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#F1F3F5] px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-[#E8EAED]"
         >
           <WalletIcon className="size-4 text-primary" />
-          Wallet
+          Wallet · {formatMoney(walletBalance, walletCurrency)}
         </Link>
       </div>
 
-      {(stats?.lowStockProducts ?? 0) > 0 ? (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {stats?.lowStockProducts} product{(stats?.lowStockProducts ?? 0) === 1 ? "" : "s"} running low on stock.
-        </div>
-      ) : null}
+      <AttentionStrip
+        pendingOrders={stats?.pendingOrders}
+        lowStock={stats?.lowStockProducts}
+        pendingWithdrawals={wallet?.pendingWithdrawalsCount}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -121,52 +112,18 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <OrdersTrendChart
-          data={stats?.ordersTrend ?? []}
-          isLoading={isLoading}
-          currency={currency}
-        />
-        <RevenueChart
-          data={stats?.ordersTrend ?? []}
-          isLoading={isLoading}
-          currency={currency}
-        />
-      </div>
-
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-1">
-          <OrderStatusChart
-            data={stats?.orderStatusBreakdown ?? []}
+        <div className="lg:col-span-2">
+          <OrdersRevenueChart
+            data={stats?.ordersTrend ?? []}
             isLoading={isLoading}
+            currency={currency}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
-          <StatCard
-            label="Pending"
-            value={stats?.pendingOrders ?? 0}
-            icon={ClockIcon}
-            isLoading={isLoading}
-          />
-          <StatCard
-            label="Confirmed"
-            value={stats?.confirmedOrders ?? 0}
-            icon={CheckCircle2Icon}
-            isLoading={isLoading}
-          />
-          <StatCard
-            label="Fulfilled"
-            value={stats?.fulfilledOrders ?? 0}
-            icon={PackageCheckIcon}
-            isLoading={isLoading}
-          />
-          <StatCard
-            label="Cancelled"
-            value={stats?.cancelledOrders ?? 0}
-            icon={XCircleIcon}
-            isLoading={isLoading}
-          />
-        </div>
+        <OrderStatusChart
+          data={stats?.orderStatusBreakdown ?? []}
+          isLoading={isLoading}
+        />
       </div>
     </div>
   )

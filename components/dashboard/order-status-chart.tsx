@@ -14,6 +14,7 @@ import type { DashboardOrderStatusPoint } from "@/types/domain"
 const chartConfig = {
   pending: { label: "Pending", color: "var(--chart-2)" },
   confirmed: { label: "Confirmed", color: "var(--chart-1)" },
+  out_for_delivery: { label: "Out for delivery", color: "var(--chart-4)" },
   fulfilled: { label: "Fulfilled", color: "var(--chart-3)" },
   cancelled: { label: "Cancelled", color: "var(--chart-5)" },
 } satisfies ChartConfig

@@ -1,7 +1,13 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { OrderTrackingClient } from "@/components/catalog/order-tracking-client"
 import { getStoreBySlug } from "@/lib/catalog/get-store-by-slug"
+import { buildPrivateMetadata } from "@/lib/seo/metadata"
 import { orderService } from "@/server/services"
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPrivateMetadata("Order tracking")
+}
 
 export default async function OrderTrackingPage({
   params,

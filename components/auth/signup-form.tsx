@@ -13,12 +13,14 @@ import { Link, useRouter } from "@/i18n/navigation"
 import { AuthCard } from "./auth-card"
 import { OAuthButtons } from "./oauth-buttons"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { FormInput } from "@/components/ui/form-input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Separator } from "@/components/ui/separator"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -38,6 +40,9 @@ export function SignupForm() {
       email: z.string().email(t("invalidEmail")),
       password: z.string().min(8, t("passwordMinLength")),
       confirmPassword: z.string(),
+      acceptTerms: z.boolean().refine((v) => v === true, {
+        message: t("acceptTermsRequired"),
+      }),
     })
     .refine((data) => data.password === data.confirmPassword, {
       message: t("passwordsMismatch"),
@@ -48,7 +53,13 @@ export function SignupForm() {
 
   const form = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+      acceptTerms: false,
+    },
     mode: "onChange",
   })
 
@@ -152,6 +163,53 @@ export function SignupForm() {
                   />
                 </FormControl>
                 <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="acceptTerms"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start gap-3 space-y-0 rounded-lg border border-border p-3">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={(checked) =>
+                      field.onChange(checked === true)
+                    }
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel className="font-normal">
+                    {t("acceptTermsLabel")}{" "}
+                    <Link
+                      href="/legal/terms"
+                      className="underline underline-offset-2"
+                      target="_blank"
+                    >
+                      Terms
+                    </Link>
+                    ,{" "}
+                    <Link
+                      href="/legal/privacy"
+                      className="underline underline-offset-2"
+                      target="_blank"
+                    >
+                      Privacy
+                    </Link>
+                    ,{" "}
+                    <Link
+                      href="/legal/merchant"
+                      className="underline underline-offset-2"
+                      target="_blank"
+                    >
+                      Merchant
+                    </Link>
+                  </FormLabel>
+                  <FormDescription>{t("acceptTermsMerchantNote")}</FormDescription>
+                  <FormMessage />
+                </div>
               </FormItem>
             )}
           />
