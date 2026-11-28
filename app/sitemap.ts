@@ -37,6 +37,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 1,
   }))
 
+  const legalSlugs = ["terms", "privacy", "merchant", "cookies"] as const
+  const legalUrls: MetadataRoute.Sitemap = routing.locales.flatMap((locale) =>
+    legalSlugs.map((slug) => ({
+      url:
+        locale === routing.defaultLocale
+          ? absoluteUrl(`/legal/${slug}`)
+          : absoluteUrl(`/${locale}/legal/${slug}`),
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
+    }))
+  )
+
   const catalogUrls: MetadataRoute.Sitemap = entries.map((entry) => ({
     url: absoluteUrl(catalogEntryPath(entry)),
     lastModified: entry.updatedAt,
@@ -56,5 +69,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     })
 
-  return [...homeUrls, ...catalogUrls, ...domainUrls]
+  return [...homeUrls, ...legalUrls, ...catalogUrls, ...domainUrls]
 }

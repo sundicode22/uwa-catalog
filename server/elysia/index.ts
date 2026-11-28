@@ -22,6 +22,7 @@ import { analyticsRoutes } from "./routes/analytics.route"
 import { deliveryRoutes } from "./routes/delivery.route"
 import { domainRoutes } from "./routes/domain.route"
 import { fapshiRoutes } from "./routes/fapshi.route"
+import { reviewRoutes } from "./routes/review.route"
 
 export const app = new Elysia({ prefix: "/api" })
   .use(responsePlugin)
@@ -45,5 +46,6 @@ export const app = new Elysia({ prefix: "/api" })
   .use(deliveryRoutes)
   .use(domainRoutes)
   .use(fapshiRoutes)
+  .use(reviewRoutes)
 
 export type App = typeof app

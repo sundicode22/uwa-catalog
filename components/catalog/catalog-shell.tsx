@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import { CartProvider } from "@/components/catalog/cart-context"
+import { StorefrontFooter } from "@/components/catalog/storefront-footer"
 import type { StoreWithCategories } from "@/types/domain"
 
 const CartDrawer = dynamic(
@@ -27,7 +28,10 @@ export function CatalogShell({
         {premium ? (
           children
         ) : (
-          <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+          <>
+            <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+            <StorefrontFooter store={store} />
+          </>
         )}
         <CartDrawer store={store} showFab={!premium} />
       </div>

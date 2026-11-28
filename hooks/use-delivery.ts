@@ -59,21 +59,21 @@ export function useDeliveryAgents(storeId?: string) {
 
 export function useCreateDeliveryAgent(storeId: string) {
   return useApiMutation("POST /delivery-agents", "POST", {
-    successMessage: "Rider added",
+    successMessage: "Partner added",
     invalidateKeys: [["delivery-agents", storeId]],
   })
 }
 
 export function useUpdateDeliveryAgent(storeId: string) {
   return useApiMutation("PATCH /delivery-agents/:agentId", "PATCH", {
-    successMessage: "Rider updated",
+    successMessage: "Partner updated",
     invalidateKeys: [["delivery-agents", storeId]],
   })
 }
 
 export function useDeleteDeliveryAgent(storeId: string) {
   return useApiMutation("DELETE /delivery-agents/:agentId", "DELETE", {
-    successMessage: "Rider removed",
+    successMessage: "Partner removed",
     invalidateKeys: [["delivery-agents", storeId]],
   })
 }

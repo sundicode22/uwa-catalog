@@ -35,7 +35,11 @@ const ALL_STATUSES: OrderStatus[] = [
 
 export function getOrderColumns(actions: {
   onStatusChange: (order: Order, status: OrderStatus) => void
-  onAssignAgent?: (order: Order, agentId: string | null) => void
+  onAssignAgent?: (
+    order: Order,
+    agentId: string | null,
+    tracking?: { number?: string; url?: string }
+  ) => void
   agents?: DeliveryAgent[]
   currency?: string
 }): ColumnDef<Order>[] {
@@ -107,33 +111,42 @@ export function getOrderColumns(actions: {
     ...(actions.onAssignAgent
       ? [
           {
-            id: "rider",
-            header: "Rider",
+            id: "partner",
+            header: "Partner",
             cell: ({ row }: { row: { original: Order } }) =>
               row.original.fulfillmentType === "delivery" ? (
-                <Select
-                  value={row.original.deliveryAgentId ?? "none"}
-                  onValueChange={(value) =>
-                    actions.onAssignAgent?.(
-                      row.original,
-                      value === "none" ? null : value
-                    )
-                  }
-                >
-                  <SelectTrigger className="w-36">
-                    <SelectValue placeholder="Assign" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Unassigned</SelectItem>
-                    {agents
-                      .filter((agent) => agent.isActive)
-                      .map((agent) => (
-                        <SelectItem key={agent.id} value={agent.id}>
-                          {agent.name}
-                        </SelectItem>
-                      ))}
-                  </SelectContent>
-                </Select>
+                <div className="flex min-w-[10rem] flex-col gap-1.5">
+                  <Select
+                    value={row.original.deliveryAgentId ?? "none"}
+                    onValueChange={(value) =>
+                      actions.onAssignAgent?.(
+                        row.original,
+                        value === "none" ? null : value
+                      )
+                    }
+                  >
+                    <SelectTrigger className="w-40">
+                      <SelectValue placeholder="Assign" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Unassigned</SelectItem>
+                      {agents
+                        .filter((agent) => agent.isActive)
+                        .map((agent) => (
+                          <SelectItem key={agent.id} value={agent.id}>
+                            {agent.partnerType === "external_carrier"
+                              ? `Carrier · ${agent.name}`
+                              : `Driver · ${agent.name}`}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  {row.original.carrierTrackingNumber ? (
+                    <span className="truncate text-xs text-muted-foreground">
+                      Track: {row.original.carrierTrackingNumber}
+                    </span>
+                  ) : null}
+                </div>
               ) : (
                 <span className="text-sm text-muted-foreground">—</span>
               ),

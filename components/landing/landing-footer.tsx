@@ -24,8 +24,10 @@ export async function LandingFooter() {
   ]
 
   const legalLinks = [
-    { label: t("privacy"), href: "#" },
-    { label: t("terms"), href: "#" },
+    { label: t("privacy"), href: "/legal/privacy" },
+    { label: t("terms"), href: "/legal/terms" },
+    { label: t("merchantTerms"), href: "/legal/merchant" },
+    { label: t("cookies"), href: "/legal/cookies" },
   ]
 
   return (
@@ -70,9 +72,12 @@ export async function LandingFooter() {
             <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
               {legalLinks.map((item) => (
                 <li key={item.label}>
-                  <a href={item.href} className="transition-colors hover:text-foreground">
+                  <Link
+                    href={item.href}
+                    className="transition-colors hover:text-foreground"
+                  >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -74,6 +74,10 @@ export const deliveryController = {
       name: string
       phone: string
       whatsapp?: string | null
+      partnerType?: "in_house_driver" | "external_carrier"
+      carrierCode?: string | null
+      carrierOtherName?: string | null
+      notes?: string | null
       isActive?: boolean
     }
   ) {
@@ -89,6 +93,10 @@ export const deliveryController = {
       name?: string
       phone?: string
       whatsapp?: string | null
+      partnerType?: "in_house_driver" | "external_carrier"
+      carrierCode?: string | null
+      carrierOtherName?: string | null
+      notes?: string | null
       isActive?: boolean
     }
   ) {

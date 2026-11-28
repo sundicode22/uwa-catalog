@@ -83,6 +83,8 @@ export function serializeOrder(
     deliveryZoneId: order.deliveryZoneId ?? null,
     deliveryZoneName: order.deliveryZoneName ?? null,
     deliveryAgentId: order.deliveryAgentId ?? null,
+    carrierTrackingNumber: order.carrierTrackingNumber ?? null,
+    carrierTrackingUrl: order.carrierTrackingUrl ?? null,
     paymentStatus: order.paymentStatus ?? "not_required",
     trackingToken,
     trackingUrl:

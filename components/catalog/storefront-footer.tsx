@@ -1,8 +1,17 @@
 import { AppLogo } from "@/components/brand/app-logo"
+import { StoreRatingBadge } from "@/components/reviews/store-rating-badge"
 import { whatsAppUrl } from "@/lib/whatsapp"
+import { getSiteUrl } from "@/lib/seo/site"
 import type { StoreWithCategories } from "@/types/domain"
 
 export function StorefrontFooter({ store }: { store: StoreWithCategories }) {
+  const origin = getSiteUrl()
+  const legal = [
+    { label: "Terms", href: `${origin}/legal/terms` },
+    { label: "Privacy", href: `${origin}/legal/privacy` },
+    { label: "Merchant terms", href: `${origin}/legal/merchant` },
+  ]
+
   return (
     <footer className="mt-16 w-full border-t border-foreground">
       <div className="grid w-full gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:px-8">
@@ -10,6 +19,7 @@ export function StorefrontFooter({ store }: { store: StoreWithCategories }) {
           <p className="font-logo text-3xl font-bold lowercase tracking-tight">
             {store.name}
           </p>
+          <StoreRatingBadge storeId={store.id} />
           <p className="max-w-md text-3xl leading-tight font-medium">
             Enhancing your shopping experience
           </p>
@@ -38,6 +48,19 @@ export function StorefrontFooter({ store }: { store: StoreWithCategories }) {
             <AppLogo size="sm" asLink={false} />
             <p className="text-xs text-foreground/50">
               © {new Date().getFullYear()} {store.name}
+            </p>
+            <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-foreground/50 md:justify-end">
+              {legal.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="hover:text-foreground"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {item.label}
+                </a>
+              ))}
             </p>
           </div>
         </div>

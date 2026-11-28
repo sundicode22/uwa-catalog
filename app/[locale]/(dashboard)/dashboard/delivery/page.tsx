@@ -3,7 +3,9 @@
 import dynamic from "next/dynamic"
 import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { BikeIcon, MapPinIcon, PlusIcon, TrashIcon } from "lucide-react"
+import { BikeIcon, MapPinIcon, PlusIcon, TrashIcon, TruckIcon } from "lucide-react"
+import { carrierLabel, getCarriersForStore } from "@/lib/delivery/carriers"
+import type { DeliveryPartnerType } from "@/types/domain"
 import { toast } from "sonner"
 import { DashboardPanel } from "@/components/dashboard/dashboard-panel"
 import { Button } from "@/components/ui/button"
@@ -88,7 +90,12 @@ export default function DeliveryPage() {
     name: "",
     phone: "",
     whatsapp: "",
+    partnerType: "in_house_driver" as DeliveryPartnerType,
+    carrierCode: "dhl",
+    carrierOtherName: "",
+    notes: "",
   })
+  const carriers = getCarriersForStore(currency)
 
   const previewFee = useMemo(() => {
     const subtotal = parseFloat(previewSubtotal) || 0
@@ -159,16 +166,42 @@ export default function DeliveryPage() {
       toast.error("Name and phone are required")
       return
     }
+    if (
+      agentForm.partnerType === "external_carrier" &&
+      !agentForm.carrierCode
+    ) {
+      toast.error("Select a carrier")
+      return
+    }
     await createAgent.mutateAsync({
       body: {
         storeId,
         name: agentForm.name,
         phone: agentForm.phone,
         whatsapp: agentForm.whatsapp || null,
+        partnerType: agentForm.partnerType,
+        carrierCode:
+          agentForm.partnerType === "external_carrier"
+            ? agentForm.carrierCode
+            : null,
+        carrierOtherName:
+          agentForm.partnerType === "external_carrier" &&
+          agentForm.carrierCode === "other"
+            ? agentForm.carrierOtherName || null
+            : null,
+        notes: agentForm.notes || null,
         isActive: true,
       },
     })
-    setAgentForm({ name: "", phone: "", whatsapp: "" })
+    setAgentForm({
+      name: "",
+      phone: "",
+      whatsapp: "",
+      partnerType: "in_house_driver",
+      carrierCode: "dhl",
+      carrierOtherName: "",
+      notes: "",
+    })
   }
 
   return (
@@ -217,8 +250,8 @@ export default function DeliveryPage() {
             Zones
           </TabsTrigger>
           <TabsTrigger value="agents" className="gap-1.5">
-            <BikeIcon className="size-4" />
-            Riders
+            <TruckIcon className="size-4" />
+            Partners
           </TabsTrigger>
         </TabsList>
 
@@ -418,25 +451,106 @@ export default function DeliveryPage() {
         <TabsContent value="agents" className="mt-4 space-y-4">
           <DashboardPanel>
             <div className="mb-4">
-              <h2 className="text-base font-semibold">Add a rider</h2>
+              <h2 className="text-base font-semibold">Add a delivery partner</h2>
               <p className="text-sm text-muted-foreground">
-                Assign riders from the orders page when dispatching deliveries.
-                Keep riders only for zones you can cover on the map.
+                Use your own drivers or an external carrier (DHL, Chronopost,
+                etc.). You remain responsible for fulfillment — the platform is
+                not the courier.
               </p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="agent-name">Name</Label>
+                <Label>Partner type</Label>
+                <Select
+                  value={agentForm.partnerType}
+                  onValueChange={(value: DeliveryPartnerType) =>
+                    setAgentForm((s) => ({ ...s, partnerType: value }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="in_house_driver">
+                      In-house driver
+                    </SelectItem>
+                    <SelectItem value="external_carrier">
+                      External carrier
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {agentForm.partnerType === "external_carrier" ? (
+                <div className="space-y-2">
+                  <Label>Carrier</Label>
+                  <Select
+                    value={agentForm.carrierCode}
+                    onValueChange={(value) =>
+                      setAgentForm((s) => ({ ...s, carrierCode: value }))
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {carriers.map((c) => (
+                        <SelectItem key={c.code} value={c.code}>
+                          {c.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label htmlFor="agent-wa">WhatsApp (optional)</Label>
+                  <Input
+                    id="agent-wa"
+                    value={agentForm.whatsapp}
+                    onChange={(e) =>
+                      setAgentForm((s) => ({ ...s, whatsapp: e.target.value }))
+                    }
+                  />
+                </div>
+              )}
+              {agentForm.partnerType === "external_carrier" &&
+              agentForm.carrierCode === "other" ? (
+                <div className="space-y-2">
+                  <Label htmlFor="carrier-other">Carrier name</Label>
+                  <Input
+                    id="carrier-other"
+                    value={agentForm.carrierOtherName}
+                    onChange={(e) =>
+                      setAgentForm((s) => ({
+                        ...s,
+                        carrierOtherName: e.target.value,
+                      }))
+                    }
+                    placeholder="Company name"
+                  />
+                </div>
+              ) : null}
+              <div className="space-y-2">
+                <Label htmlFor="agent-name">
+                  {agentForm.partnerType === "external_carrier"
+                    ? "Label / account name"
+                    : "Driver name"}
+                </Label>
                 <Input
                   id="agent-name"
                   value={agentForm.name}
                   onChange={(e) =>
                     setAgentForm((s) => ({ ...s, name: e.target.value }))
                   }
+                  placeholder={
+                    agentForm.partnerType === "external_carrier"
+                      ? "DHL — Douala depot"
+                      : "Jean"
+                  }
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="agent-phone">Phone</Label>
+                <Label htmlFor="agent-phone">Contact phone</Label>
                 <Input
                   id="agent-phone"
                   value={agentForm.phone}
@@ -445,14 +559,15 @@ export default function DeliveryPage() {
                   }
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="agent-wa">WhatsApp (optional)</Label>
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="agent-notes">Notes (optional)</Label>
                 <Input
-                  id="agent-wa"
-                  value={agentForm.whatsapp}
+                  id="agent-notes"
+                  value={agentForm.notes}
                   onChange={(e) =>
-                    setAgentForm((s) => ({ ...s, whatsapp: e.target.value }))
+                    setAgentForm((s) => ({ ...s, notes: e.target.value }))
                   }
+                  placeholder="Pickup hours, account number…"
                 />
               </div>
             </div>
@@ -463,18 +578,18 @@ export default function DeliveryPage() {
                 className="gap-2"
               >
                 <PlusIcon className="size-4" />
-                Add rider
+                Add partner
               </Button>
             </div>
           </DashboardPanel>
 
           <DashboardPanel>
-            <h2 className="mb-3 text-base font-semibold">Your riders</h2>
+            <h2 className="mb-3 text-base font-semibold">Your partners</h2>
             {agentsLoading ? (
               <p className="text-sm text-muted-foreground">Loading…</p>
             ) : agents.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Add a rider to dispatch delivery orders.
+                Add a driver or external carrier to dispatch deliveries.
               </p>
             ) : (
               <ul className="divide-y divide-border">
@@ -484,8 +599,23 @@ export default function DeliveryPage() {
                     className="flex flex-wrap items-center justify-between gap-3 py-3"
                   >
                     <div>
-                      <p className="font-medium">{agent.name}</p>
+                      <p className="font-medium">
+                        {agent.partnerType === "external_carrier" ? (
+                          <TruckIcon className="mr-1.5 inline size-3.5" />
+                        ) : (
+                          <BikeIcon className="mr-1.5 inline size-3.5" />
+                        )}
+                        {agent.name}
+                      </p>
                       <p className="text-sm text-muted-foreground">
+                        {agent.partnerType === "external_carrier"
+                          ? carrierLabel(
+                              agent.carrierCode,
+                              agent.carrierOtherName,
+                              currency
+                            )
+                          : "In-house driver"}
+                        {" · "}
                         {agent.phone}
                         {agent.whatsapp ? ` · WA ${agent.whatsapp}` : ""}
                       </p>

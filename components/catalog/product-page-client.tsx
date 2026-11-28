@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { ProductOptionsModal } from "@/components/catalog/product-options-modal"
 import { StorefrontFooter } from "@/components/catalog/storefront-footer"
 import { StorefrontHeader } from "@/components/catalog/storefront-header"
+import { ProductReviewsSection } from "@/components/reviews/product-reviews-section"
 import { useCart } from "@/components/catalog/cart-context"
 import { productHasOptions } from "@/lib/product-options"
 import { resolveStoreCurrency } from "@/lib/currency"
@@ -191,6 +192,7 @@ export function ProductPageClient({
             ) : null}
           </div>
         </div>
+        <ProductReviewsSection productId={product.id} />
       </main>
 
       {premium ? <StorefrontFooter store={store} /> : null}

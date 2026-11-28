@@ -47,6 +47,10 @@ function serializeAgent(row: typeof deliveryAgents.$inferSelect) {
     name: row.name,
     phone: row.phone,
     whatsapp: row.whatsapp,
+    partnerType: row.partnerType ?? "in_house_driver",
+    carrierCode: row.carrierCode ?? null,
+    carrierOtherName: row.carrierOtherName ?? null,
+    notes: row.notes ?? null,
     isActive: row.isActive,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -252,14 +256,22 @@ export const deliveryService = {
       name: string
       phone: string
       whatsapp?: string | null
+      partnerType?: "in_house_driver" | "external_carrier"
+      carrierCode?: string | null
+      carrierOtherName?: string | null
+      notes?: string | null
       isActive?: boolean
     }
   ) {
     await tenancyService.assertStoreOwner(input.storeId, userId)
     const name = input.name.trim()
     const phone = input.phone.trim()
-    if (!name) badRequest("Rider name is required")
-    if (!phone) badRequest("Rider phone is required")
+    const partnerType = input.partnerType ?? "in_house_driver"
+    if (!name) badRequest("Partner name is required")
+    if (!phone) badRequest("Contact phone is required")
+    if (partnerType === "external_carrier" && !input.carrierCode?.trim()) {
+      badRequest("Select a carrier for external partners")
+    }
 
     const [row] = await db
       .insert(deliveryAgents)
@@ -268,6 +280,16 @@ export const deliveryService = {
         name,
         phone,
         whatsapp: input.whatsapp?.trim() || null,
+        partnerType,
+        carrierCode:
+          partnerType === "external_carrier"
+            ? input.carrierCode?.trim() || null
+            : null,
+        carrierOtherName:
+          partnerType === "external_carrier" && input.carrierCode === "other"
+            ? input.carrierOtherName?.trim() || null
+            : null,
+        notes: input.notes?.trim() || null,
         isActive: input.isActive ?? true,
       })
       .returning()
@@ -282,6 +304,10 @@ export const deliveryService = {
       name?: string
       phone?: string
       whatsapp?: string | null
+      partnerType?: "in_house_driver" | "external_carrier"
+      carrierCode?: string | null
+      carrierOtherName?: string | null
+      notes?: string | null
       isActive?: boolean
     }
   ) {
@@ -297,17 +323,25 @@ export const deliveryService = {
     }
     if (input.name !== undefined) {
       const name = input.name.trim()
-      if (!name) badRequest("Rider name is required")
+      if (!name) badRequest("Partner name is required")
       patch.name = name
     }
     if (input.phone !== undefined) {
       const phone = input.phone.trim()
-      if (!phone) badRequest("Rider phone is required")
+      if (!phone) badRequest("Contact phone is required")
       patch.phone = phone
     }
     if (input.whatsapp !== undefined) {
       patch.whatsapp = input.whatsapp?.trim() || null
     }
+    if (input.partnerType !== undefined) patch.partnerType = input.partnerType
+    if (input.carrierCode !== undefined) {
+      patch.carrierCode = input.carrierCode?.trim() || null
+    }
+    if (input.carrierOtherName !== undefined) {
+      patch.carrierOtherName = input.carrierOtherName?.trim() || null
+    }
+    if (input.notes !== undefined) patch.notes = input.notes?.trim() || null
     if (input.isActive !== undefined) patch.isActive = input.isActive
 
     const [row] = await db

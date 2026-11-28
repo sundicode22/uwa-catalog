@@ -31,4 +31,6 @@ export const updateOrderStatusBody = t.Object({
     ])
   ),
   deliveryAgentId: t.Optional(t.Nullable(t.String())),
+  carrierTrackingNumber: t.Optional(t.Nullable(t.String())),
+  carrierTrackingUrl: t.Optional(t.Nullable(t.String())),
 })

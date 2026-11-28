@@ -34,8 +34,10 @@ export const LANDING_NAV = {
     { label: "Contact", href: "#" },
   ],
   legal: [
-    { label: "Privacy", href: "#" },
-    { label: "Terms", href: "#" },
+    { label: "Privacy", href: "/legal/privacy" },
+    { label: "Terms", href: "/legal/terms" },
+    { label: "Merchant terms", href: "/legal/merchant" },
+    { label: "Cookies", href: "/legal/cookies" },
   ],
 } as const
 

@@ -36,6 +36,12 @@ export const createDeliveryAgentBody = t.Object({
   name: t.String(),
   phone: t.String(),
   whatsapp: t.Optional(t.Nullable(t.String())),
+  partnerType: t.Optional(
+    t.Union([t.Literal("in_house_driver"), t.Literal("external_carrier")])
+  ),
+  carrierCode: t.Optional(t.Nullable(t.String())),
+  carrierOtherName: t.Optional(t.Nullable(t.String())),
+  notes: t.Optional(t.Nullable(t.String())),
   isActive: t.Optional(t.Boolean()),
 })
 
@@ -43,6 +49,12 @@ export const updateDeliveryAgentBody = t.Object({
   name: t.Optional(t.String()),
   phone: t.Optional(t.String()),
   whatsapp: t.Optional(t.Nullable(t.String())),
+  partnerType: t.Optional(
+    t.Union([t.Literal("in_house_driver"), t.Literal("external_carrier")])
+  ),
+  carrierCode: t.Optional(t.Nullable(t.String())),
+  carrierOtherName: t.Optional(t.Nullable(t.String())),
+  notes: t.Optional(t.Nullable(t.String())),
   isActive: t.Optional(t.Boolean()),
 })
 

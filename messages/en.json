@@ -48,7 +48,8 @@
     "groupStore": "Store",
     "delivery": "Delivery",
     "deliveryZones": "Zones",
-    "deliveryAgents": "Riders"
+    "deliveryAgents": "Partners",
+    "reviews": "Reviews"
   },
   "auth": {
     "login": "Login",
@@ -88,6 +89,9 @@
     "creatingAccount": "Creating account…",
     "createAccountFailed": "Failed to create account. Please try again.",
     "accountCreatedLoginFailed": "Account created but login failed. Please try logging in.",
+    "acceptTermsRequired": "You must accept the Terms and Privacy Policy",
+    "acceptTermsLabel": "I agree to the Terms of Service and Privacy Policy",
+    "acceptTermsMerchantNote": "By creating a merchant account you also accept the Merchant Terms.",
     "checkEmail": "Check your email",
     "checkEmailDescription": "If an account exists, we've sent password reset instructions.",
     "sending": "Sending…",
@@ -189,6 +193,8 @@
     "contact": "Contact",
     "privacy": "Privacy",
     "terms": "Terms",
+    "merchantTerms": "Merchant terms",
+    "cookies": "Cookies",
     "ctaTitle": "Ready to launch your catalog?",
     "ctaDescription": "Join {appName} and give customers a polished way to browse and order your products today.",
     "ctaButton": "Get started free",

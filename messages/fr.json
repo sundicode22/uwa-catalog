@@ -48,7 +48,8 @@
     "groupStore": "Boutique",
     "delivery": "Livraison",
     "deliveryZones": "Zones",
-    "deliveryAgents": "Livreurs"
+    "deliveryAgents": "Partenaires",
+    "reviews": "Avis"
   },
   "auth": {
     "login": "Connexion",
@@ -88,6 +89,9 @@
     "creatingAccount": "Création du compte…",
     "createAccountFailed": "Échec de la création du compte. Veuillez réessayer.",
     "accountCreatedLoginFailed": "Compte créé mais la connexion a échoué. Veuillez vous connecter.",
+    "acceptTermsRequired": "Vous devez accepter les Conditions et la Politique de confidentialité",
+    "acceptTermsLabel": "J’accepte les Conditions d’utilisation et la Politique de confidentialité",
+    "acceptTermsMerchantNote": "En créant un compte marchand, vous acceptez aussi les Conditions marchand.",
     "checkEmail": "Vérifiez votre e-mail",
     "checkEmailDescription": "Si un compte existe, nous avons envoyé les instructions de réinitialisation.",
     "sending": "Envoi…",
@@ -189,6 +193,8 @@
     "contact": "Contact",
     "privacy": "Confidentialité",
     "terms": "Conditions",
+    "merchantTerms": "Conditions marchand",
+    "cookies": "Cookies",
     "ctaTitle": "Prêt à lancer votre catalogue ?",
     "ctaDescription": "Rejoignez {appName} et offrez à vos clients un moyen élégant de parcourir et commander vos produits dès aujourd'hui.",
     "ctaButton": "Commencer gratuitement",

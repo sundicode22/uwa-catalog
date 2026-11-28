@@ -120,6 +120,13 @@
       "when": 1783220000000,
       "tag": "0016_delivery_zone_map",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1783230000000,
+      "tag": "0017_couriers_and_reviews",
+      "breakpoints": true
     }
   ]
 }

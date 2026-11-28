@@ -17,7 +17,8 @@ import {
   ShieldIcon,
   WalletIcon,
   MapPinIcon,
-  BikeIcon,
+  StarIcon,
+  TruckIcon,
 } from "lucide-react"
 import { NavMain } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"
@@ -92,7 +93,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {
           title: t("deliveryAgents"),
           url: "/dashboard/delivery?tab=agents",
-          icon: <BikeIcon />,
+          icon: <TruckIcon />,
+        },
+        {
+          title: t("reviews"),
+          url: "/dashboard/reviews",
+          icon: <StarIcon />,
         },
       ],
     },

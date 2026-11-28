@@ -6,6 +6,9 @@ import type {
   DeliveryZone,
   DeliveryZonePricingMode,
   DiscountCode,
+  ProductReview,
+  ReviewAggregate,
+  ReviewStatus,
   CreateProductInput,
   CreateStoreInput,
   CreateStoreCustomerInput,
@@ -209,6 +212,10 @@ export interface ApiEndpoints {
       name: string
       phone: string
       whatsapp?: string | null
+      partnerType?: "in_house_driver" | "external_carrier"
+      carrierCode?: string | null
+      carrierOtherName?: string | null
+      notes?: string | null
       isActive?: boolean
     }
     response: DeliveryAgent
@@ -219,6 +226,10 @@ export interface ApiEndpoints {
       name?: string
       phone?: string
       whatsapp?: string | null
+      partnerType?: "in_house_driver" | "external_carrier"
+      carrierCode?: string | null
+      carrierOtherName?: string | null
+      notes?: string | null
       isActive?: boolean
     }
     response: DeliveryAgent
@@ -258,6 +269,49 @@ export interface ApiEndpoints {
   "DELETE /stores/:storeId/domain": {
     params: { storeId: string }
     response: Store
+  }
+
+  "GET /products/:productId/reviews": {
+    params: { productId: string }
+    response: { reviews: ProductReview[]; aggregate: ReviewAggregate }
+  }
+  "GET /stores/:storeId/reviews/aggregate": {
+    params: { storeId: string }
+    response: ReviewAggregate
+  }
+  "GET /stores/:storeId/reviews": {
+    params: { storeId: string }
+    response: ProductReview[]
+  }
+  "GET /c/:storeSlug/orders/:token/reviewable": {
+    params: { storeSlug: string; token: string }
+    response: {
+      orderId: string
+      customerName?: string
+      items: Array<{
+        productId: string
+        name: string
+        slug: string
+        alreadyReviewed: boolean
+      }>
+    }
+  }
+  "POST /c/:storeSlug/orders/:token/reviews": {
+    params: { storeSlug: string; token: string }
+    body: {
+      productId: string
+      rating: number
+      title?: string | null
+      body: string
+      authorName?: string | null
+      authorEmail?: string | null
+    }
+    response: ProductReview
+  }
+  "PATCH /reviews/:reviewId": {
+    params: { reviewId: string }
+    body: { status: ReviewStatus }
+    response: ProductReview
   }
 
   "GET /stores/:storeId/customers": {

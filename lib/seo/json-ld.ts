@@ -131,6 +131,8 @@ export function buildProductJsonLd({
   categoryName,
   inventory,
   customDomain,
+  ratingAverage,
+  ratingCount,
 }: {
   productId: string
   productName: string
@@ -144,6 +146,8 @@ export function buildProductJsonLd({
   categoryName?: string | null
   inventory?: number | null
   customDomain?: string | null
+  ratingAverage?: number
+  ratingCount?: number
 }) {
   const customOrigin = customDomain
     ? `https://${customDomain.replace(/^https?:\/\//, "")}`
@@ -191,6 +195,17 @@ export function buildProductJsonLd({
           "@type": "Brand",
           name: storeName,
         },
+        ...(ratingCount && ratingCount > 0
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: ratingAverage ?? 0,
+                reviewCount: ratingCount,
+                bestRating: 5,
+                worstRating: 1,
+              },
+            }
+          : {}),
         offers: {
           "@type": "Offer",
           url,

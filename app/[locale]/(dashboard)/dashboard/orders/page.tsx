@@ -9,6 +9,7 @@ import { getOrderColumns } from "@/components/data-table/columns/order-columns"
 import { useOrders, useUpdateOrderStatus } from "@/hooks/use-orders"
 import { useDeliveryAgents } from "@/hooks/use-delivery"
 import { useStore } from "@/hooks/use-store"
+import { buildCarrierTrackingUrl } from "@/lib/delivery/carriers"
 import { downloadCsv } from "@/lib/export-csv"
 import type { Order, OrderStatus } from "@/types/domain"
 
@@ -41,10 +42,29 @@ export default function OrdersPage() {
       })
     },
     onAssignAgent: async (order, agentId) => {
+      const agent = agents.find((a) => a.id === agentId)
+      let carrierTrackingNumber: string | null | undefined
+      let carrierTrackingUrl: string | null | undefined
+      if (agent?.partnerType === "external_carrier") {
+        const entered = window.prompt(
+          "Carrier tracking number (optional — leave blank to skip)"
+        )
+        if (entered?.trim()) {
+          carrierTrackingNumber = entered.trim()
+          carrierTrackingUrl = buildCarrierTrackingUrl(
+            agent.carrierCode,
+            carrierTrackingNumber,
+            store.currency
+          )
+        }
+      }
       await updateStatus.mutateAsync({
         params: { id: order.id },
         body: {
           deliveryAgentId: agentId,
+          ...(carrierTrackingNumber !== undefined
+            ? { carrierTrackingNumber, carrierTrackingUrl }
+            : {}),
           status:
             agentId && order.status === "confirmed"
               ? "out_for_delivery"

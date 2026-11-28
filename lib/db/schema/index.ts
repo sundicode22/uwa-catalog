@@ -40,6 +40,15 @@ export const domainStatusEnum = pgEnum("domain_status", [
 ])
 export const orderSourceEnum = pgEnum("order_source", ["whatsapp", "checkout"])
 export const fulfillmentTypeEnum = pgEnum("fulfillment_type", ["pickup", "delivery"])
+export const deliveryPartnerTypeEnum = pgEnum("delivery_partner_type", [
+  "in_house_driver",
+  "external_carrier",
+])
+export const reviewStatusEnum = pgEnum("review_status", [
+  "published",
+  "hidden",
+  "flagged",
+])
 export const orderPaymentStatusEnum = pgEnum("order_payment_status", [
   "not_required",
   "unpaid",
@@ -341,6 +350,12 @@ export const deliveryAgents = pgTable(
     name: text("name").notNull(),
     phone: text("phone").notNull(),
     whatsapp: text("whatsapp"),
+    partnerType: deliveryPartnerTypeEnum("partner_type")
+      .default("in_house_driver")
+      .notNull(),
+    carrierCode: text("carrier_code"),
+    carrierOtherName: text("carrier_other_name"),
+    notes: text("notes"),
     isActive: boolean("is_active").default(true).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
@@ -558,6 +573,8 @@ export const orders = pgTable(
       () => deliveryAgents.id,
       { onDelete: "set null" }
     ),
+    carrierTrackingNumber: text("carrier_tracking_number"),
+    carrierTrackingUrl: text("carrier_tracking_url"),
     paymentStatus: orderPaymentStatusEnum("payment_status")
       .default("not_required")
       .notNull(),
@@ -574,6 +591,43 @@ export const orders = pgTable(
     uniqueIndex("orders_tracking_token_idx").on(table.trackingToken),
     index("orders_store_status_idx").on(table.storeId, table.status),
     index("orders_delivery_agent_idx").on(table.deliveryAgentId),
+  ]
+)
+
+export const productReviews = pgTable(
+  "product_reviews",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    storeId: text("store_id")
+      .notNull()
+      .references(() => stores.id, { onDelete: "cascade" }),
+    productId: text("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    orderId: text("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    rating: integer("rating").notNull(),
+    title: text("title"),
+    body: text("body").notNull(),
+    authorName: text("author_name").notNull(),
+    authorEmail: text("author_email"),
+    status: reviewStatusEnum("status").default("published").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("product_reviews_order_product_idx").on(
+      table.orderId,
+      table.productId
+    ),
+    index("product_reviews_store_idx").on(table.storeId),
+    index("product_reviews_product_status_idx").on(
+      table.productId,
+      table.status
+    ),
   ]
 )
 

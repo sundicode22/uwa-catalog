@@ -845,6 +845,13 @@ export const orderService = {
         patch.deliveryAgentId = null
       }
     }
+    if (input.carrierTrackingNumber !== undefined) {
+      patch.carrierTrackingNumber =
+        input.carrierTrackingNumber?.trim() || null
+    }
+    if (input.carrierTrackingUrl !== undefined) {
+      patch.carrierTrackingUrl = input.carrierTrackingUrl?.trim() || null
+    }
 
     const [order] = await db
       .update(orders)
